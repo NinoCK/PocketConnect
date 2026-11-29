@@ -15,3 +15,7 @@ local.properties
 GPUCache/
 /release/
 /.kotlin/
+
+# Release signing (Pocket keystores live outside the repo)
+keystore.properties
+*.jks

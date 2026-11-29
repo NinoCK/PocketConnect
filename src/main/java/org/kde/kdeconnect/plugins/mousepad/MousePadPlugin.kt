@@ -35,7 +35,7 @@ class MousePadPlugin : Plugin() {
             context.getString(R.string.open_mousepad),
             R.drawable.touchpad_plugin_action_24dp
         ) { parentActivity ->
-            // CerzConnect: the remote input page lives in MainActivity now
+            // PocketConnect: the remote input page lives in MainActivity now
             val intent = Intent(parentActivity, MainActivity::class.java)
             intent.putExtra(MainActivity.EXTRA_DEVICE_ID, device.deviceId)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)

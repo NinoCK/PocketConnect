@@ -25,7 +25,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * CerzConnect: browse and launch the applications installed on the PC.
+ * PocketConnect: browse and launch the applications installed on the PC.
  *
  * Talks to the App Launcher plugin of GSConnect. The PC sends the apps shown in its app grid,
  * their icons as base64 PNGs, and launches one by its desktop file ID when asked.

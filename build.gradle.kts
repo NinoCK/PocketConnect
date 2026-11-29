@@ -40,7 +40,7 @@ android {
     namespace = "org.kde.kdeconnect_tp"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.cerzi.cerzconnect"
+        applicationId = "io.github.ninock.pocketconnect"
         minSdk = 23
         targetSdk = 37
         versionCode = 13700
@@ -81,7 +81,7 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        // CerzConnect release key, credentials live in keystore.properties (keep it and the .jks safe for updates)
+        // PocketConnect release key, credentials live in keystore.properties (keep it and the .jks safe for updates)
         create("release") {
             val props = Properties()
             rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(props::load)

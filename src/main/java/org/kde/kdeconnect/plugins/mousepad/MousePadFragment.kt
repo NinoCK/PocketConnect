@@ -46,7 +46,7 @@ import org.kde.kdeconnect_tp.databinding.ActivityMousepadBinding
 import kotlin.math.abs
 import kotlin.math.pow
 
-/** CerzConnect: the remote input page, shown by MainActivity as the home of a connected device. */
+/** PocketConnect: the remote input page, shown by MainActivity as the home of a connected device. */
 class MousePadFragment :
     BaseFragment<ActivityMousepadBinding>(),
     GestureDetector.OnGestureListener,

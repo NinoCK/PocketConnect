@@ -220,7 +220,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
         openMousePadIfReady()
     }
 
-    // CerzConnect: once the device is paired and connected, its page is the remote input one
+    // PocketConnect: once the device is paired and connected, its page is the remote input one
     private fun openMousePadIfReady(): Boolean {
         if (!isResumed || !MousePadFragment.canOpen(device)) return false
         (mActivity as? MainActivity)?.onDeviceSelected(deviceId)

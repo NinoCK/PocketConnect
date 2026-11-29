@@ -123,7 +123,7 @@ class BigscreenActivity : BaseActivity<ActivityBigscreenBinding>() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val id = item.itemId
         if (id == R.id.menu_use_mouse_and_keyboard) {
-            // CerzConnect: the remote input page lives in MainActivity now
+            // PocketConnect: the remote input page lives in MainActivity now
             val intent = Intent(this, MainActivity::class.java)
             intent.putExtra(MainActivity.EXTRA_DEVICE_ID, deviceId)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)

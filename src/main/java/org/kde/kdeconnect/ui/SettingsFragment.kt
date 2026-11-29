@@ -141,7 +141,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    // CerzConnect: read by MousePadFragment when it resumes
+    // PocketConnect: read by MousePadFragment when it resumes
     private fun touchpadSidePref(context: Context) = SwitchPreference(context).apply {
         key = getString(R.string.cerz_touchpad_right_pref)
         setDefaultValue(false)

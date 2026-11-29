@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CerzConnect: compact media controls shown from the touchpad's music button -->
+<!-- PocketConnect: compact media controls shown from the touchpad's music button -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="280dp"
@@ -92,7 +92,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/prev"
-                style="@style/CerzIconButton"
+                style="@style/PocketIconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@string/mpris_previous"
@@ -100,7 +100,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/play"
-                style="@style/CerzIconButton.Filled"
+                style="@style/PocketIconButton.Filled"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginHorizontal="16dp"
@@ -110,7 +110,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/next"
-                style="@style/CerzIconButton"
+                style="@style/PocketIconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@string/mpris_next"

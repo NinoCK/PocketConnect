@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
             else -> {
                 Log.i(TAG, "Loading selected device from persistent storage")
-                // CerzConnect: fall back to any paired device, so the app opens on the remote input page
+                // PocketConnect: fall back to any paired device, so the app opens on the remote input page
                 savedDevice = preferences.getString(STATE_SELECTED_DEVICE, null)
                     ?: KdeConnect.getInstance().devices.values.firstOrNull { it.isPaired }?.deviceId
                 savedMenuEntry = if (savedDevice != null) MENU_ENTRY_DEVICE_UNKNOWN else MENU_ENTRY_ADD_DEVICE
@@ -365,7 +365,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     val currentFragment: Fragment?
         get() = supportFragmentManager.findFragmentById(R.id.container)
 
-    // CerzConnect: a paired, connected device opens straight on the remote input page
+    // PocketConnect: a paired, connected device opens straight on the remote input page
     private fun deviceFragment(deviceId: String, fromDeviceList: Boolean): Fragment =
         if (MousePadFragment.canOpen(KdeConnect.getInstance().getDevice(deviceId))) {
             MousePadFragment.newInstance(deviceId)
@@ -396,7 +396,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         }
     }
 
-    // CerzConnect: the device page is gone, so its plugin buttons, plugin settings and permission requests live in the drawer
+    // PocketConnect: the device page is gone, so its plugin buttons, plugin settings and permission requests live in the drawer
     private fun addCurrentDeviceItems(menu: Menu) {
         val device = KdeConnect.getInstance().getDevice(mCurrentDevice)?.takeIf { it.isPaired && it.isReachable } ?: return
         val deviceMenu = menu.addSubMenu(device.name)

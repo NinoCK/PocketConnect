@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         All translations for all KDE apps are handled by the [localization team](https://l10n.kde.org).
         We really appreciate your translations, but make sure to submit them by working with the proper team!
   -->
-    <string name="kde_connect">CerzConnect</string>
+    <string name="kde_connect">PocketConnect</string>
     <string name="cerz_plugin_off">Turn on the \"%s\" plugin for this device first</string>
     <string name="cerz_permissions">Permissions</string>
     <string name="cerz_menu">Menu</string>

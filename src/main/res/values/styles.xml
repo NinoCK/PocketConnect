@@ -79,8 +79,8 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- CerzConnect: icon-only buttons sized by their layout -->
-    <style name="CerzIconButton" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+    <!-- PocketConnect: icon-only buttons sized by their layout -->
+    <style name="PocketIconButton" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:insetLeft">0dp</item>
@@ -92,13 +92,13 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         <item name="iconPadding">0dp</item>
     </style>
 
-    <style name="CerzIconButton.Filled">
+    <style name="PocketIconButton.Filled">
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="iconTint">?attr/colorOnPrimary</item>
     </style>
 
     <!-- Just the icon, for buttons drawn on another surface -->
-    <style name="CerzIconButton.Plain">
+    <style name="PocketIconButton.Plain">
         <item name="backgroundTint">@android:color/transparent</item>
         <item name="iconTint">?attr/colorOnSurfaceVariant</item>
     </style>

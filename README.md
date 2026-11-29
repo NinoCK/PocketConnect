@@ -1,37 +1,44 @@
-# KDE Connect - Android app
+<div align="center">
 
-KDE Connect is a multi-platform app that allows your devices to communicate (eg: your phone and your computer).
+  <img src="icon.svg" alt="PocketConnect logo" width="112" height="112" />
 
-## (Some) Features
-- **Shared clipboard**: copy and paste between your phone and your computer (or any other device).
-- **Notification sync**: Read and reply to your Android notifications from the desktop.
-- **Share files and URLs** instantly from one device to another.
-- **Multimedia remote control**: Use your phone as a remote for Linux media players.
-- **Virtual touchpad**: Use your phone screen as your computer's touchpad and keyboard.
+  # PocketConnect
 
-All this without wires, over the already existing Wi-Fi network, and using TLS encryption.
+  ### *Your computer's mouse and keyboard, in your pocket.*
 
-## About this app
+</div>
 
-This is a native Android port of the KDE Connect Qt app. You will find a more complete readme about KDE Connect [here](https://invent.kde.org/network/kdeconnect-kde/).
+PocketConnect is one of the Pocket apps (PocketLauncher, PocketSearch, PocketNews, PocketCode,
+PocketRemote). It is a fork of the [KDE Connect Android app](https://invent.kde.org/network/kdeconnect-android/)
+that opens straight on a remote-input page for your paired computer.
 
-## How to install this app
+App ID: `io.github.ninock.pocketconnect`. It pairs with [KDE Connect](https://kdeconnect.kde.org/)
+or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on the computer.
 
-You can install this app from the [Play Store](https://play.google.com/store/apps/details?id=org.kde.kdeconnect_tp) as well as [F-Droid](https://f-droid.org/repository/browse/?fdid=org.kde.kdeconnect_tp). Note you will also need to install the [desktop app](https://invent.kde.org/network/kdeconnect-kde) for it to work.
+## What's different from KDE Connect
 
-## Contributing
+- **Remote input as the home page:** a paired, connected computer opens directly on its touchpad
+  and keyboard. Plugin buttons, plugin settings and permission requests live in the drawer.
+- **Landscape touchpad + keyboard** side by side (touchpad 30%, keyboard 70%), with a
+  collapsible touchpad that can sit on either side, and a Greek layout on the keyboard.
+- **Media popup:** compact media controls from the touchpad's music button.
+- **App drawer:** a searchable grid of the computer's installed apps; tap one to open it there
+  (GSConnect's App Launcher, `kdeconnect.applauncher` packets). Icons are cached on disk.
 
-A lot of useful information, including how to get started working on KDE Connect and how to connect with the current developers, is on our [KDE Community Wiki page](https://community.kde.org/KDEConnect)
+Everything else from KDE Connect still works: shared clipboard, notification sync, file and URL
+sharing, media remote control, run commands. All traffic stays on your local network, TLS-encrypted.
 
-For bug reporting, please use [KDE's Bugzilla](https://bugs.kde.org). Please do not use the issue tracker in GitLab since we want to keep everything in one place.
+## Building
 
-To contribute patches, use [KDE Connect's Gitlab](https://invent.kde.org/network/kdeconnect-android/).
-On Gitlab (as well as on our [old Phabricator](https://phabricator.kde.org/tag/kde_connect/)) you can find a task list with stuff to do and links to other relevant resources.
-It is a good idea to also subscribe to the [KDE Connect mailing list](https://mail.kde.org/mailman/listinfo/kdeconnect).
+```sh
+./gradlew assembleRelease
+```
 
-Please know that all translations for all KDE apps are handled by the [localization team](https://l10n.kde.org/). If you would like to submit a translation, that should be done by working with the proper team for that language.
+Release signing reads `keystore.properties` in the repo root (`storeFile`, `storePassword`,
+`keyAlias`, `keyPassword`). It and the keystore are git-ignored; never commit them.
 
 ## License
-[GNU GPL v2](https://www.gnu.org/licenses/gpl-2.0.html) and [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)
 
-If you are reading this from GitHub, you should know that this is just a mirror of the [KDE Project repo](https://invent.kde.org/network/kdeconnect-android/).
+[GNU GPL v2](https://www.gnu.org/licenses/gpl-2.0.html) and [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html),
+like KDE Connect. See `COPYING` and `LICENSES/`. KDE Connect is © the KDE Connect developers;
+PocketConnect is not affiliated with or endorsed by KDE.

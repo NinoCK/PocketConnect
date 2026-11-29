@@ -6,7 +6,7 @@ SPDX-FileCopyrightText: 2014 Ahmed I. Khalil <ahmedibrahimkhali@gmail.com>
 SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 -->
 
-<!-- CerzConnect: landscape remote input. Touchpad on one side (30%), keyboard on the other (70%). -->
+<!-- PocketConnect: landscape remote input. Touchpad on one side (30%), keyboard on the other (70%). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/open_menu"
-                    style="@style/CerzIconButton"
+                    style="@style/PocketIconButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:contentDescription="@string/cerz_menu"
@@ -51,7 +51,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/send_clipboard"
-                    style="@style/CerzIconButton"
+                    style="@style/PocketIconButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:contentDescription="@string/send_clipboard"
@@ -59,7 +59,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/media_controls"
-                    style="@style/CerzIconButton.Filled"
+                    style="@style/PocketIconButton.Filled"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:contentDescription="@string/open_mpris_controls"
@@ -67,7 +67,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/app_drawer"
-                    style="@style/CerzIconButton"
+                    style="@style/PocketIconButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:contentDescription="@string/cerz_app_drawer"
@@ -75,7 +75,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/toggle_touchpad"
-                    style="@style/CerzIconButton"
+                    style="@style/PocketIconButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:contentDescription="@string/cerz_toggle_touchpad"
@@ -117,7 +117,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/mouse_click_left"
-                            style="@style/CerzIconButton.Plain"
+                            style="@style/PocketIconButton.Plain"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
@@ -126,7 +126,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/mouse_click_middle"
-                            style="@style/CerzIconButton.Plain"
+                            style="@style/PocketIconButton.Plain"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
@@ -135,7 +135,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/mouse_click_right"
-                            style="@style/CerzIconButton.Plain"
+                            style="@style/PocketIconButton.Plain"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"

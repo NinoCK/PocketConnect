@@ -22,10 +22,13 @@ class FindRemoteDevicePlugin : Plugin() {
     override fun onPacketReceived(np: NetworkPacket): Boolean = true
 
     override fun getUiMenuEntries(): List<PluginUiMenuEntry> = listOf(
-        PluginUiMenuEntry(context.getString(R.string.ring)) {
-            device.sendPacket(NetworkPacket(FindMyPhonePlugin.PACKET_TYPE_FINDMYPHONE_REQUEST))
-        }
+        PluginUiMenuEntry(context.getString(R.string.ring)) { ring() }
     )
+
+    /** Makes the remote device ring, so it can be found. */
+    fun ring() {
+        device.sendPacket(NetworkPacket(FindMyPhonePlugin.PACKET_TYPE_FINDMYPHONE_REQUEST))
+    }
 
     override val supportedPacketTypes: Array<String> = emptyArray()
 

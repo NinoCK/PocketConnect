@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect_tp.R
 
 /*
@@ -41,6 +42,13 @@ class ClipboardFloatingActivity : AppCompatActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             // We are now sure that clipboard can be accessed from here.
+            val deviceId = intent.getStringExtra(KEY_DEVICE_ID)
+            if (deviceId != null) {
+                // Started by a Pocket card: send to that computer only (the plugin shows its own toast)
+                KdeConnect.getInstance().getDevicePlugin<ClipboardPlugin>(deviceId)?.userInitiatedSendClipboard()
+                finish()
+                return
+            }
             ClipboardListener.instance(this).onClipboardChanged()
             if (shouldShowToast()) {
                 Toast.makeText(this, R.string.pref_plugin_clipboard_sent, Toast.LENGTH_SHORT).show()
@@ -66,10 +74,13 @@ class ClipboardFloatingActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SHOW_TOAST = "SHOW_TOAST"
+        private const val KEY_DEVICE_ID = "DEVICE_ID"
 
-        fun getIntent(context: Context, showToast: Boolean): Intent {
+        /** @param deviceId when given, the clipboard is sent to that device only instead of to all of them */
+        fun getIntent(context: Context, showToast: Boolean, deviceId: String? = null): Intent {
             return Intent(context.applicationContext, ClipboardFloatingActivity::class.java).apply {
                 putExtra(KEY_SHOW_TOAST, showToast)
+                deviceId?.let { putExtra(KEY_DEVICE_ID, it) }
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             }
         }

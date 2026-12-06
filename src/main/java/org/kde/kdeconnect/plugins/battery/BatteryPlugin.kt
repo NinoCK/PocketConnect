@@ -14,6 +14,7 @@ import androidx.annotation.VisibleForTesting
 import org.kde.kdeconnect.NetworkPacket
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory.LoadablePlugin
+import org.kde.kdeconnect.pocketcards.PocketCards
 import org.kde.kdeconnect_tp.R
 
 @LoadablePlugin
@@ -105,6 +106,7 @@ class BatteryPlugin : Plugin() {
         }
         remoteBatteryInfo = DeviceBatteryInfo.fromPacket(np)
         device.onPluginsChanged()
+        PocketCards.notifyChanged(context)
         return true
     }
 

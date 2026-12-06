@@ -24,6 +24,13 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
 - **Media popup:** compact media controls from the touchpad's music button.
 - **App drawer:** a searchable grid of the computer's installed apps; tap one to open it there
   (GSConnect's App Launcher, `kdeconnect.applauncher` packets). Icons are cached on disk.
+- **Pocket cards for PocketLauncher:** one card per paired computer in PocketLauncher's panel, with
+  its connection, battery, what's playing, and up to four quick actions (touchpad, send clipboard,
+  ring, play/pause) for the plugins enabled on that computer. Turn it off with "Show cards in
+  PocketLauncher" in the app's settings (on by default). Only the phone's home app can read the
+  cards; the contract is in [`docs/contracts/pocket-cards.md`](docs/contracts/pocket-cards.md).
+  "Send clipboard" briefly opens an invisible screen, because Android 10+ only lets a visible app
+  read the clipboard.
 
 Everything else from KDE Connect still works: shared clipboard, notification sync, file and URL
 sharing, media remote control, run commands. All traffic stays on your local network, TLS-encrypted.

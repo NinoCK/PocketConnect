@@ -27,6 +27,7 @@ import org.kde.kdeconnect.helpers.security.RsaHelper
 import org.kde.kdeconnect.helpers.security.SslHelper
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory
+import org.kde.kdeconnect.pocketcards.PocketCards
 import org.kde.kdeconnect.ui.ThemeUtil
 import org.kde.kdeconnect_tp.BuildConfig
 import org.slf4j.impl.HandroidLoggerAdapter
@@ -110,6 +111,7 @@ class KdeConnect : Application() {
     private fun onDeviceListChanged() {
         Log.i("MainActivity", "Device list changed, notifying ${deviceListChangedCallbacks.size} observers.")
         deviceListChangedCallbacks.values.forEach(DeviceListChangedCallback::onDeviceListChanged)
+        PocketCards.notifyChanged(this)
     }
 
     fun getDevice(id: String?): Device? {

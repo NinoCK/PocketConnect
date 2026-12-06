@@ -354,4 +354,14 @@
   <string name="holger_kaelberer_task">Πρόσθετο απομακρυσμένου πληκτρολπγίου και διορθώσεις σφαλμάτων</string>
   <string name="saikrishna_arcot_task">Υποστήριξη της χρήσης του πληκτρολογίου στο πρόσθετο απομακρυσμένης σύνδεσης, διορθώσεις σφαλμάτων και γενικές βελτιώσεις</string>
   <string name="everyone_else">Οποιοσδήποτε άλλος έχει συμβάλλει στο παρελθόν στο KDE Contact</string>
+
+  <string name="pocket_cards_setting">Εμφάνιση καρτών στο PocketLauncher</string>
+  <string name="pocket_cards_setting_summary">Προσφορά μιας κάρτας για κάθε συζευγμένο υπολογιστή στον πίνακα του PocketLauncher</string>
+  <string name="pocket_cards_connected">Συνδεδεμένος</string>
+  <string name="pocket_cards_not_connected">Μη συνδεδεμένος</string>
+  <string name="pocket_cards_state_battery">%1$s · %2$d %%</string>
+  <string name="pocket_cards_touchpad">Επιφάνεια αφής</string>
+  <string name="pocket_cards_send_clipboard">Αποστολή προχείρου</string>
+  <string name="pocket_cards_ring">Κουδούνισμα</string>
+  <string name="pocket_cards_play_pause">Αναπαραγωγή/παύση</string>
 </resources>

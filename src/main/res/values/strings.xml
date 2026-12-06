@@ -687,4 +687,16 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <string name="pref_mpris_volume_control_summary">Control the connected device\'s media volume using this phone\'s hardware buttons</string>
 
     <string name="pref_notification_screen_off_key" translatable="false">pref_notification_screen_off</string>
+
+    <!-- Pocket cards -->
+    <string name="pocket_cards_pref" translatable="false">pocket_cards_enabled</string>
+    <string name="pocket_cards_setting">Show cards in PocketLauncher</string>
+    <string name="pocket_cards_setting_summary">Offer a card for each paired computer to PocketLauncher\'s panel</string>
+    <string name="pocket_cards_connected">Connected</string>
+    <string name="pocket_cards_not_connected">Not connected</string>
+    <string name="pocket_cards_state_battery">%1$s · %2$d %%</string>
+    <string name="pocket_cards_touchpad">Touchpad</string>
+    <string name="pocket_cards_send_clipboard">Send clipboard</string>
+    <string name="pocket_cards_ring">Ring</string>
+    <string name="pocket_cards_play_pause">Play/pause</string>
 </resources>

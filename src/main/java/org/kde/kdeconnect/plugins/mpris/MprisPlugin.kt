@@ -31,6 +31,7 @@ import org.kde.kdeconnect.plugins.mpris.AlbumArtCache.getAlbumArt
 import org.kde.kdeconnect.plugins.mpris.AlbumArtCache.initializeDiskCache
 import org.kde.kdeconnect.plugins.mpris.AlbumArtCache.payloadToDiskCache
 import org.kde.kdeconnect.plugins.mpris.AlbumArtCache.registerPlugin
+import org.kde.kdeconnect.pocketcards.PocketCards
 import org.kde.kdeconnect.ui.PluginSettingsFragment
 import org.kde.kdeconnect_tp.R
 import java.net.MalformedURLException
@@ -434,6 +435,7 @@ class MprisPlugin : Plugin() {
     }
 
     fun notifyPlayerStatusUpdated() {
+        PocketCards.notifyChanged(context)
         for ((key, callback) in playerStatusUpdated) {
             try {
                 callback()
@@ -454,6 +456,7 @@ class MprisPlugin : Plugin() {
     }
 
     fun notifyPlayerListUpdated() {
+        PocketCards.notifyChanged(context)
         for ((key, callback) in playerListUpdated) {
             try {
                 callback()

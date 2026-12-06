@@ -42,6 +42,7 @@ import org.kde.kdeconnect.helpers.CreateFileResultContract
 import org.kde.kdeconnect.helpers.DeviceHelper
 import org.kde.kdeconnect.helpers.DeviceHelper.getDeviceName
 import org.kde.kdeconnect.helpers.NotificationHelper
+import org.kde.kdeconnect.pocketcards.PocketCards
 import org.kde.kdeconnect.ui.ThemeUtil.applyTheme
 import org.kde.kdeconnect_tp.BuildConfig
 import org.kde.kdeconnect_tp.R
@@ -63,6 +64,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             deviceNamePref(context),
             themePref(context),
             touchpadSidePref(context),
+            pocketCardsPref(context),
             persistentNotificationPref(context),
             trustedNetworkPref(context),
             devicesByIpPref(context),
@@ -146,6 +148,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         key = getString(R.string.cerz_touchpad_right_pref)
         setDefaultValue(false)
         setTitle(R.string.cerz_touchpad_right)
+    }
+
+    // Pocket cards: read by PocketCardsProvider; the launcher is told so it drops or shows our cards at once
+    private fun pocketCardsPref(context: Context) = SwitchPreference(context).apply {
+        key = getString(R.string.pocket_cards_pref)
+        setDefaultValue(true)
+        setTitle(R.string.pocket_cards_setting)
+        setSummary(R.string.pocket_cards_setting_summary)
+        onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _: Preference?, _: Any? ->
+            PocketCards.notifyChanged(context)
+            true
+        }
     }
 
     private fun persistentNotificationPref(context: Context): Preference =

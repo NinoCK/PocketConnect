@@ -1,0 +1,2 @@
+1.37.1:
+PocketLauncher can show a card for each paired computer on its left panel: ring it, play or pause its media, or send it the clipboard.

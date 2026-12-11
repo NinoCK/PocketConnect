@@ -33,6 +33,8 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
             android:layout_marginEnd="6dp"
             android:orientation="vertical">
 
+            <!-- Menu first and the touchpad toggle last always show; the buttons between them
+                 scroll when the side panel is too narrow for all of them -->
             <LinearLayout
                 android:id="@+id/top_buttons"
                 android:layout_width="wrap_content"
@@ -49,29 +51,58 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
                     android:contentDescription="@string/cerz_menu"
                     app:icon="@drawable/cerz_menu" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/send_clipboard"
-                    style="@style/PocketIconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="@string/send_clipboard"
-                    app:icon="@drawable/ic_baseline_content_paste_24" />
+                <!-- Weighted, so it shrinks by however much the row is too wide, and never grows -->
+                <HorizontalScrollView
+                    android:id="@+id/top_scroll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fadingEdgeLength="20dp"
+                    android:overScrollMode="never"
+                    android:requiresFadingEdge="horizontal"
+                    android:scrollbars="none">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/media_controls"
-                    style="@style/PocketIconButton.Filled"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="@string/open_mpris_controls"
-                    app:icon="@drawable/cerz_music_note" />
+                    <LinearLayout
+                        android:id="@+id/scroll_buttons"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:divider="@drawable/cerz_space"
+                        android:orientation="horizontal"
+                        android:showDividers="middle">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/app_drawer"
-                    style="@style/PocketIconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="@string/cerz_app_drawer"
-                    app:icon="@drawable/cerz_apps" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/send_clipboard"
+                            style="@style/PocketIconButton"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/send_clipboard"
+                            app:icon="@drawable/ic_baseline_content_paste_24" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/media_controls"
+                            style="@style/PocketIconButton.Filled"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/open_mpris_controls"
+                            app:icon="@drawable/cerz_music_note" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/app_drawer"
+                            style="@style/PocketIconButton"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/cerz_app_drawer"
+                            app:icon="@drawable/cerz_apps" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tv_remote"
+                            style="@style/PocketIconButton"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/cerz_tv_remote"
+                            app:icon="@drawable/cerz_tv_remote" />
+                    </LinearLayout>
+                </HorizontalScrollView>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/toggle_touchpad"

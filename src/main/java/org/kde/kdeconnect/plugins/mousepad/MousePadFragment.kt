@@ -7,6 +7,7 @@
 package org.kde.kdeconnect.plugins.mousepad
 
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -30,6 +31,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.preference.PreferenceManager
+import com.google.android.material.color.MaterialColors
 import org.kde.kdeconnect.Device
 import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.base.BaseFragment
@@ -160,7 +162,10 @@ class MousePadFragment :
         }
         main.setFullscreen(true)
         binding.openMenu.setOnClickListener { main.openDrawer() }
-        binding.tvRemote.setOnClickListener { main.setRemoteMode(true) }
+        RemoteToggle.bind(binding.remoteToggle, tvRemote = false) { tv -> if (tv) main.setRemoteMode(true) }
+        binding.deviceName.text = device.name
+        binding.deviceChip.setOnClickListener { main.openDrawer() }
+        updateConnection()
         binding.root.addDeviceDisconnectedOverlay(device)
         binding.root.setOnGenericMotionListener { _, e -> onGenericMotion(e) }
         // Full screen, so keep clear of the cutout and the transient system bars
@@ -214,6 +219,7 @@ class MousePadFragment :
 
     override fun onResume() {
         applyPrefs()
+        updateConnection()
         // Again here: coming back from the TV remote, its onDestroyView may run after our onViewCreated
         if (::plugin.isInitialized) (activity as? MainActivity)?.setFullscreen(true)
 
@@ -555,28 +561,36 @@ class MousePadFragment :
         prefsApplied = true
     }
 
-    /** Collapsed, only the top buttons stay, as a column on the touchpad's side */
+    /** Collapsed, the touchpad hides and the keyboard takes the whole width; the header stays */
     private fun setTouchpadCollapsed(collapse: Boolean, animate: Boolean) {
         touchpadCollapsed = collapse
         if (animate) {
             prefs.edit { putBoolean(getString(R.string.cerz_touchpad_collapsed_pref), collapse) }
-            TransitionManager.beginDelayedTransition(binding.mousepadView, AutoTransition().setOrdering(TransitionSet.ORDERING_TOGETHER))
+            TransitionManager.beginDelayedTransition(binding.body, AutoTransition().setOrdering(TransitionSet.ORDERING_TOGETHER))
         }
         binding.touchpadArea.isVisible = !collapse
-        val orientation = if (collapse) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        binding.topButtons.orientation = orientation
-        binding.scrollButtons.orientation = orientation
-        binding.sidePanel.updateLayoutParams<LinearLayout.LayoutParams> {
-            width = if (collapse) ViewGroup.LayoutParams.WRAP_CONTENT else 0
-            weight = if (collapse) 0f else 3f
-        }
         updateToggleIcon(animate)
+    }
+
+    // The computer's light in the header chip, like on the TV remote: green while connected
+    private fun updateConnection() {
+        if (!hasBinding) return
+        val device = KdeConnect.getInstance().getDevice(deviceId)
+        val reachable = device?.isReachable == true
+        val dot = if (reachable) {
+            MaterialColors.harmonizeWithPrimary(binding.root.context, ONLINE_GREEN)
+        } else {
+            MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorError)
+        }
+        binding.statusDot.backgroundTintList = ColorStateList.valueOf(dot)
+        val state = getString(if (reachable) R.string.cerz_remote_connected else R.string.cerz_remote_disconnected)
+        binding.deviceChip.contentDescription = "${binding.deviceName.text}, $state"
     }
 
     private fun setTouchpadSide(right: Boolean) {
         touchpadRight = right
-        val row = binding.mousepadView
-        val panel = binding.sidePanel
+        val row = binding.body
+        val panel = binding.touchpadArea
         if ((row.indexOfChild(panel) == 1) == right) return
         row.removeView(panel)
         row.addView(panel, if (right) 1 else 0)
@@ -604,6 +618,7 @@ class MousePadFragment :
 
     companion object {
         private const val ARG_DEVICE_ID = "deviceId"
+        private const val ONLINE_GREEN = 0xFF3DDC84.toInt()
 
         fun newInstance(deviceId: String) = MousePadFragment().apply { arguments = bundleOf(ARG_DEVICE_ID to deviceId) }
 

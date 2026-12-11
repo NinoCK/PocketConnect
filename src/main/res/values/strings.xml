@@ -31,6 +31,9 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <string name="cerz_input_mode_pref" translatable="false">cerz_input_mode</string>
     <string name="cerz_tv_remote">TV remote</string>
     <string name="cerz_touchpad_keyboard">Touchpad and keyboard</string>
+    <string name="cerz_touchpad">Touchpad</string>
+    <string name="cerz_remote_mode">Remote</string>
+    <string name="cerz_remote_current">Current remote</string>
     <string name="cerz_remote_ok">OK</string>
     <string name="cerz_remote_up">Up</string>
     <string name="cerz_remote_down">Down</string>

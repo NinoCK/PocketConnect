@@ -87,7 +87,7 @@ class KeyboardView(context: Context, attrs: AttributeSet? = null) : LinearLayout
         )
         for ((i, row) in rows.withIndex()) {
             val rowView = LinearLayout(context)
-            for (key in row) rowView.addView(makeKey(key))
+            for ((j, key) in row.withIndex()) rowView.addView(makeKey(key, functionRow = i == 0, first = j == 0, last = j == row.lastIndex))
             addView(rowView, LayoutParams(LayoutParams.MATCH_PARENT, 0, if (i == 0) 0.75f else 1f))
         }
         refresh()
@@ -108,24 +108,50 @@ class KeyboardView(context: Context, attrs: AttributeSet? = null) : LinearLayout
 
     private fun color(attr: Int) = MaterialColors.getColor(this, attr)
 
-    private fun rounded(color: Int) = GradientDrawable().apply {
-        cornerRadius = 10 * dp
+    private fun shape(color: Int, radii: FloatArray) = GradientDrawable().apply {
+        cornerRadii = radii
         setColor(color)
     }
 
+    private fun corners(radius: Float) = FloatArray(8) { radius }
+
+    /** Rounded on the outside of the row only, the way a connected button group is */
+    private fun connected(first: Boolean, last: Boolean): FloatArray {
+        val outer = KEY_RADIUS * dp
+        val inner = INNER_RADIUS * dp
+        val start = if (first) outer else inner
+        val end = if (last) outer else inner
+        return floatArrayOf(start, start, end, end, end, end, start, start)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
-    private fun makeKey(key: Key): TextView {
+    private fun makeKey(key: Key, functionRow: Boolean, first: Boolean, last: Boolean): TextView {
         val isChar = key.text != null
-        // Material roles: letters on the highest surface, other keys tonal, pressed or latched keys primary
+        val space = key.text == " "
+        val enter = key.special == KeyEvent.KEYCODE_ENTER
+        // Material 3 Expressive, like the TV remote: letters on the highest surface, other keys tonal,
+        // Enter primary. Pressed or latched keys fill with primary and round into a pill, the way OK morphs.
         val accent = color(androidx.appcompat.R.attr.colorPrimary)
         val onAccent = color(MaterialR.attr.colorOnPrimary)
-        val textColor = color(
+        val textColor = when {
+            enter -> onAccent
+            space -> color(MaterialR.attr.colorOnSurfaceVariant)
+            isChar -> color(MaterialR.attr.colorOnSurface)
+            else -> color(MaterialR.attr.colorOnSecondaryContainer)
+        }
+        val rest = color(
             when {
-                key.text == " " -> MaterialR.attr.colorOnSurfaceVariant
-                isChar -> MaterialR.attr.colorOnSurface
-                else -> MaterialR.attr.colorOnSecondaryContainer
+                enter -> androidx.appcompat.R.attr.colorPrimary
+                isChar -> MaterialR.attr.colorSurfaceContainerHighest
+                else -> MaterialR.attr.colorSecondaryContainer
             }
         )
+        val restCorners = when {
+            space -> corners(PILL_RADIUS * dp)
+            functionRow -> connected(first, last)
+            else -> corners(KEY_RADIUS * dp)
+        }
+        val pill = corners(PILL_RADIUS * dp)
         val view = TextView(context).apply {
             text = key.label
             gravity = Gravity.CENTER
@@ -133,9 +159,11 @@ class KeyboardView(context: Context, attrs: AttributeSet? = null) : LinearLayout
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isChar && key.label.length == 1) 17f else 12f)
             if (!isChar) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             background = StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_pressed), rounded(accent))
-                addState(intArrayOf(android.R.attr.state_selected), rounded(accent))
-                addState(intArrayOf(), rounded(color(if (isChar) MaterialR.attr.colorSurfaceContainerHighest else MaterialR.attr.colorSecondaryContainer)))
+                setEnterFadeDuration(MORPH_IN_MS)
+                setExitFadeDuration(MORPH_OUT_MS)
+                addState(intArrayOf(android.R.attr.state_pressed), shape(accent, pill))
+                addState(intArrayOf(android.R.attr.state_selected), shape(accent, pill))
+                addState(intArrayOf(), shape(rest, restCorners))
             }
             setTextColor(
                 ColorStateList(
@@ -144,7 +172,9 @@ class KeyboardView(context: Context, attrs: AttributeSet? = null) : LinearLayout
                 )
             )
             val margin = (3 * dp).toInt()
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, key.weight).apply { setMargins(margin, margin, margin, margin) }
+            // The function row's keys sit close together, as one group
+            val side = if (functionRow) (1 * dp).toInt() else margin
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, key.weight).apply { setMargins(side, margin, side, margin) }
         }
         view.setOnTouchListener { v, e ->
             when (e.actionMasked) {
@@ -289,6 +319,11 @@ class KeyboardView(context: Context, attrs: AttributeSet? = null) : LinearLayout
 
     companion object {
         private const val LANGUAGE = -1
+        private const val KEY_RADIUS = 14f
+        private const val INNER_RADIUS = 4f
+        private const val PILL_RADIUS = 100f
+        private const val MORPH_IN_MS = 70
+        private const val MORPH_OUT_MS = 160
 
         // Greek layout over the US letter keys, unshifted and shifted
         private val GREEK = "qwertyuiopasdfghjkl;zxcvbnm".let { us ->

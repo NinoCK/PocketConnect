@@ -187,6 +187,30 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         <item name="android:letterSpacing">0.1</item>
     </style>
 
+    <!-- Segments on a card (the touchpad's mouse buttons): one step brighter than the card -->
+    <style name="PocketRemote.Segment.OnCard">
+        <item name="backgroundTint">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
+    <!-- A side of the remote toggle: RemoteToggle fills and names the current remote, the others are icons -->
+    <style name="PocketRemote.ModeButton" parent="Widget.Material3Expressive.Button.TonalButton">
+        <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.Medium</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
     <style name="PocketRemote.Caption" parent="">
         <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>

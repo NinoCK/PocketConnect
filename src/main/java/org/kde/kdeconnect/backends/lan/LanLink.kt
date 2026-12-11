@@ -63,6 +63,31 @@ class LanLink(
         startListening()
     }
 
+    /**
+     * PocketConnect: a line that isn't a valid packet is dropped instead of closing the connection.
+     * GSConnect sometimes cuts a big packet short (MPRIS status with the album art inline, while the
+     * media plays or pauses) and the next packet goes on the same line, so that one is still read.
+     * SerializationException is an IllegalArgumentException.
+     */
+    private fun unserializeOrSalvage(line: String): NetworkPacket? {
+        try {
+            return NetworkPacket.unserialize(line)
+        } catch (e: IllegalArgumentException) {
+            val next = PACKET_STARTS.maxOf { line.lastIndexOf(it) }
+            val salvaged = if (next > 0) {
+                try {
+                    NetworkPacket.unserialize(line.substring(next))
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            } else {
+                null
+            }
+            Log.w(TAG, "Dropped a malformed packet of ${line.length} chars" + (salvaged?.let { ", kept the ${it.type} after it" } ?: ""))
+            return salvaged
+        }
+    }
+
     fun startListening() {
         val currentSocket = socket
         // Create a thread to take care of incoming data for the socket
@@ -80,7 +105,7 @@ class LanLink(
                     if (packet.isEmpty()) {
                         continue
                     }
-                    val np = NetworkPacket.unserialize(packet)
+                    val np = unserializeOrSalvage(packet) ?: continue
                     receivedNetworkPacket(np)
                 }
             } catch (e: Exception) {
@@ -254,5 +279,8 @@ class LanLink(
         private const val TAG = "LanLink"
         private const val MAX_PACKET_SIZE: Int = 32 * 1024 * 1024
         private const val PAYLOAD_BUFFER_SIZE: Int = 256 * 1024
+
+        /** How a packet starts on the wire, depending on the desktop's JSON key order */
+        private val PACKET_STARTS = listOf("{\"id\":", "{\"type\":", "{\"body\":")
     }
 }

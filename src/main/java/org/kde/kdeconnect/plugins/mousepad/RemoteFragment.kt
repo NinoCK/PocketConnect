@@ -128,7 +128,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         }
 
         binding.openMenu.setOnClickListener { main.openDrawer() }
-        binding.touchpadMode.setOnClickListener { main.setRemoteMode(false) }
+        RemoteToggle.bind(binding.remoteToggle, tvRemote = true) { tv -> if (!tv) main.setRemoteMode(false) }
         binding.settings.setOnClickListener { openAppsSheet() }
         binding.power.setOnClickListener(::showPowerMenu)
         binding.appChip.setOnClickListener { openSwitcher() }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+-->
+
+<!-- PocketConnect: the switch between the remotes, next to the menu on both of them.
+     RemoteToggle fills and names the current one; the others are icons. -->
+<com.google.android.material.button.MaterialButtonGroup
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:contentDescription="@string/cerz_remote_mode">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/mode_touchpad"
+        style="@style/PocketRemote.ModeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:text="@string/cerz_touchpad"
+        app:icon="@drawable/cerz_touchpad" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/mode_tv"
+        style="@style/PocketRemote.ModeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:text="@string/cerz_tv_remote"
+        app:icon="@drawable/cerz_tv_remote" />
+</com.google.android.material.button.MaterialButtonGroup>

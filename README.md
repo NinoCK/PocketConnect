@@ -20,10 +20,14 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
 - **Remote input as the home page:** a paired, connected computer opens directly on its touchpad
   and keyboard. Plugin buttons, plugin settings and permission requests live in the drawer.
 - **Landscape touchpad + keyboard** side by side (touchpad 30%, keyboard 70%), with a
-  collapsible touchpad that can sit on either side, and a Greek layout on the keyboard.
+  collapsible touchpad that can sit on either side, and a Greek layout on the keyboard. Material 3
+  Expressive like the TV remote: a header with the menu, the remote toggle, the computer and a
+  toolbar for clipboard, media and the PC's apps; the mouse buttons as one connected group; keys that
+  round into pills while pressed or latched.
 - **Media popup:** compact media controls from the touchpad's music button.
-- **TV remote mode:** a portrait remote for a PC used as a media center, from the touchpad's
-  remote button (the app opens in whichever mode was used last). Arrows and OK, Back (Esc), play,
+- **TV remote mode:** a portrait remote for a PC used as a media center. Both remotes have the same
+  toggle next to their menu button, the current one filled and named (the app opens in whichever
+  mode was used last). Arrows and OK, Back (Esc), play,
   seek, volume and mute, in Material 3 Expressive. An app switcher opens the PC apps picked for the
   remote (Jellyfin, VacuumTube…) and shows what each one plays; above the arrows is the current app's
   title and progress. Volume and mute drive the PC's speakers (falling back to the player),

@@ -1,0 +1,2 @@
+1.39.0:
+The touchpad and keyboard now look like the TV remote, in Material 3 Expressive. Both remotes share one header: the menu, then a toggle between the remotes in the same place on each. On the touchpad, clipboard, media and apps get a toolbar of their own, the computer's name sits in the middle, the mouse buttons form one group and the keys round into pills while pressed.

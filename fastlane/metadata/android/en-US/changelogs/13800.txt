@@ -1,0 +1,2 @@
+1.38.0:
+A TV remote mode for a computer used as a media center: arrows and OK, back, play, seek, volume and mute, an app switcher for its media apps and what they play. The connection no longer drops when the computer sends a broken media update.

@@ -43,8 +43,8 @@ android {
         applicationId = "io.github.ninock.pocketconnect"
         minSdk = 23
         targetSdk = 37
-        versionCode = 13701
-        versionName = "1.37.1"
+        versionCode = 13800
+        versionName = "1.38.0"
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
     buildFeatures {

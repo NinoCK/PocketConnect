@@ -22,6 +22,12 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
 - **Landscape touchpad + keyboard** side by side (touchpad 30%, keyboard 70%), with a
   collapsible touchpad that can sit on either side, and a Greek layout on the keyboard.
 - **Media popup:** compact media controls from the touchpad's music button.
+- **TV remote mode:** a portrait remote for a PC used as a media center, from the touchpad's
+  remote button (the app opens in whichever mode was used last). Arrows and OK, Back (Esc), play,
+  seek, volume and mute, in Material 3 Expressive. An app switcher opens the PC apps picked for the
+  remote (Jellyfin, VacuumTube…) and shows what each one plays; above the arrows is the current app's
+  title and progress. Volume and mute drive the PC's speakers (falling back to the player),
+  the phone's volume keys too. Power closes the app in front or runs one of the PC's commands.
 - **App drawer:** a searchable grid of the computer's installed apps; tap one to open it there
   (GSConnect's App Launcher, `kdeconnect.applauncher` packets). Icons are cached on disk.
 - **Pocket cards for PocketLauncher:** one card per paired computer in PocketLauncher's panel, with

@@ -9,10 +9,12 @@ package org.kde.kdeconnect.ui
 import android.Manifest
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -38,6 +40,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.navigation.NavigationView
@@ -48,6 +51,8 @@ import org.kde.kdeconnect.extensions.setOnApplyWindowInsetsListenerCompat
 import org.kde.kdeconnect.helpers.DeviceHelper
 import org.kde.kdeconnect.plugins.mousepad.MousePadFragment
 import org.kde.kdeconnect.plugins.mousepad.MousePadPlugin
+import org.kde.kdeconnect.plugins.mousepad.RemoteFragment
+import org.kde.kdeconnect.plugins.mpris.VolumeKeyListener
 import org.kde.kdeconnect.ui.about.AboutFragment
 import org.kde.kdeconnect_tp.R
 import org.kde.kdeconnect_tp.databinding.ActivityMainBinding
@@ -110,6 +115,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         super.onCreate(savedInstanceState)
         DeviceHelper.initializeDeviceId(this)
 
+        supportFragmentManager.registerFragmentLifecycleCallbacks(orientationByPage, false)
         val root = binding.root
         setContentView(root)
         mDrawerLayout = root as? DrawerLayout
@@ -224,6 +230,10 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         // Activate the chosen fragment and select the entry in the menu
         if (savedMenuEntry >= MENU_ENTRY_DEVICE_FIRST_ID && savedDevice != null) {
+            if (remoteMode && MousePadFragment.canOpen(KdeConnect.getInstance().getDevice(savedDevice))) {
+                // Upright from the first frame, instead of turning once the TV remote shows up
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            }
             onDeviceSelected(savedDevice)
         } else {
             when (mCurrentMenuEntry) {
@@ -365,16 +375,55 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     val currentFragment: Fragment?
         get() = supportFragmentManager.findFragmentById(R.id.container)
 
-    // PocketConnect: a paired, connected device opens straight on the remote input page
+    // PocketConnect: a paired, connected device opens straight on the remote input page, in the mode used last
     private fun deviceFragment(deviceId: String, fromDeviceList: Boolean): Fragment =
         if (MousePadFragment.canOpen(KdeConnect.getInstance().getDevice(deviceId))) {
-            MousePadFragment.newInstance(deviceId)
+            if (remoteMode) RemoteFragment.newInstance(deviceId) else MousePadFragment.newInstance(deviceId)
         } else {
             DeviceFragment.newInstance(deviceId, fromDeviceList)
         }
 
-    /** The remote input page hides the toolbar and system bars, and opens the drawer from its own menu button */
-    fun setFullscreen(on: Boolean) {
+    private val remoteMode: Boolean
+        get() = PreferenceManager.getDefaultSharedPreferences(this)
+            .getString(getString(R.string.cerz_input_mode_pref), INPUT_MODE_TOUCHPAD) == INPUT_MODE_REMOTE
+
+    /** Switches the remote input page between the touchpad and keyboard, and the TV remote */
+    fun setRemoteMode(remote: Boolean) {
+        PreferenceManager.getDefaultSharedPreferences(this).edit {
+            putString(getString(R.string.cerz_input_mode_pref), if (remote) INPUT_MODE_REMOTE else INPUT_MODE_TOUCHPAD)
+        }
+        mCurrentDevice?.let { setContentFragment(deviceFragment(it, false)) }
+    }
+
+    // The TV remote is held upright, everything else stays in landscape like before
+    private val orientationByPage = object : FragmentManager.FragmentLifecycleCallbacks() {
+        override fun onFragmentResumed(fm: FragmentManager, f: Fragment) {
+            if (f.id != R.id.container) return
+            requestedOrientation = if (f is RemoteFragment) {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // On the TV remote the phone's volume keys turn the PC's volume
+        val listener = currentFragment as? VolumeKeyListener
+        if (listener != null && (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) listener.onVolumeUp() else listener.onVolumeDown()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * The remote input page hides the toolbar, and opens the drawer from its own menu button.
+     * Immersive also hides the system bars (the landscape touchpad), the TV remote keeps them.
+     */
+    fun setFullscreen(on: Boolean, immersive: Boolean = on) {
         fullscreen = on
         binding.toolbarLayout.root.isVisible = !on
         binding.container.updateLayoutParams<CoordinatorLayout.LayoutParams> {
@@ -384,7 +433,7 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         mDrawerLayout?.setDrawerLockMode(if (on) DrawerLayout.LOCK_MODE_LOCKED_CLOSED else DrawerLayout.LOCK_MODE_UNLOCKED)
         WindowCompat.getInsetsController(window, window.decorView).run {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+            if (immersive) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -469,6 +518,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
         const val PAIRING_REJECTED = "rejected"
         const val PAIRING_PENDING = "pending"
         const val FLAG_FORCE_OVERVIEW = "forceOverview"
+        private const val INPUT_MODE_TOUCHPAD = "touchpad"
+        private const val INPUT_MODE_REMOTE = "remote"
     }
 
     private inner class DrawerToggle(drawerLayout: DrawerLayout) : ActionBarDrawerToggle(

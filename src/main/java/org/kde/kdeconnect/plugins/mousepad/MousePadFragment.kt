@@ -49,6 +49,7 @@ import kotlin.math.pow
 /** PocketConnect: the remote input page, shown by MainActivity as the home of a connected device. */
 class MousePadFragment :
     BaseFragment<ActivityMousepadBinding>(),
+    RemoteInputPage,
     GestureDetector.OnGestureListener,
     GestureDetector.OnDoubleTapListener,
     MousePadGestureDetector.OnGestureListener,
@@ -159,6 +160,7 @@ class MousePadFragment :
         }
         main.setFullscreen(true)
         binding.openMenu.setOnClickListener { main.openDrawer() }
+        binding.tvRemote.setOnClickListener { main.setRemoteMode(true) }
         binding.root.addDeviceDisconnectedOverlay(device)
         binding.root.setOnGenericMotionListener { _, e -> onGenericMotion(e) }
         // Full screen, so keep clear of the cutout and the transient system bars
@@ -212,6 +214,8 @@ class MousePadFragment :
 
     override fun onResume() {
         applyPrefs()
+        // Again here: coming back from the TV remote, its onDestroyView may run after our onViewCreated
+        if (::plugin.isInitialized) (activity as? MainActivity)?.setFullscreen(true)
 
         if (allowGyro && !gyroEnabled) {
             mSensorManager?.let {
@@ -246,7 +250,7 @@ class MousePadFragment :
             prefs.unregisterOnSharedPreferenceChangeListener(this)
         }
         // Switching to another device keeps full screen, any other page gets the toolbar back
-        (activity as? MainActivity)?.let { if (it.currentFragment !is MousePadFragment) it.setFullscreen(false) }
+        (activity as? MainActivity)?.let { if (it.currentFragment !is RemoteInputPage) it.setFullscreen(false) }
         super.onDestroyView()
     }
 
@@ -559,7 +563,9 @@ class MousePadFragment :
             TransitionManager.beginDelayedTransition(binding.mousepadView, AutoTransition().setOrdering(TransitionSet.ORDERING_TOGETHER))
         }
         binding.touchpadArea.isVisible = !collapse
-        binding.topButtons.orientation = if (collapse) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        val orientation = if (collapse) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        binding.topButtons.orientation = orientation
+        binding.scrollButtons.orientation = orientation
         binding.sidePanel.updateLayoutParams<LinearLayout.LayoutParams> {
             width = if (collapse) ViewGroup.LayoutParams.WRAP_CONTENT else 0
             weight = if (collapse) 0f else 3f

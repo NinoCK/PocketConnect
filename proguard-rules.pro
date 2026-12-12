@@ -28,3 +28,7 @@
 # R8 optimization breaks PduPersister, causing SMSPlugin.onCreate() to crash.
 -keep class com.google.android.mms.** {*;}
 
+# PocketConnect: android-smsmms bundles copies of hidden android.net classes (LinkProperties,
+# RouteInfo...). The platform's own classes shadow them at runtime, so R8 must never merge app
+# classes into them (it once turned RecyclerView's SavedState creator into android.net.RouteInfo$1).
+-keep,allowshrinking class android.net.** { *; }

@@ -131,7 +131,7 @@ object WakeOnLan {
             return Result.NO_PERMISSION
         }
         val network = localNetwork(context)
-        val broadcasts = broadcastAddresses(context, network)
+        val broadcasts = broadcastAddresses()
         // On mobile data alone there's no LAN to wake anything on
         if (network == null && broadcasts.isEmpty()) return Result.NO_LOCAL_NETWORK
         val targets = LinkedHashSet<InetAddress>()
@@ -176,21 +176,22 @@ object WakeOnLan {
         return networks.firstOrNull { it == cm.activeNetwork } ?: networks.firstOrNull()
     }
 
-    private fun broadcastAddresses(context: Context, network: Network?): List<InetAddress> {
-        val fromNetwork = network?.let { context.getSystemService(ConnectivityManager::class.java)?.getLinkProperties(it) }
-            ?.linkAddresses.orEmpty()
+    /**
+     * The broadcast address of every IPv4 interface that's up, Wi-Fi's among them.
+     * Not through LinkProperties: android-smsmms bundles its own copy of it (and of RouteInfo), and
+     * once the app calls into it R8 keeps those copies and merges app classes into them, which the
+     * platform's own classes then shadow at runtime (IllegalAccessError on the next state save).
+     */
+    private fun broadcastAddresses(): List<InetAddress> = runCatching {
+        NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback && !it.isPointToPoint }
+            .flatMap { it.interfaceAddresses }
             .filter { it.address is Inet4Address }
-            .mapNotNull { WakeOnLanLogic.broadcastOf(it.address.address, it.prefixLength) }
-            .map(InetAddress::getByAddress)
-        if (fromNetwork.isNotEmpty()) return fromNetwork
-        // No network to ask: every IPv4 interface that's up and can broadcast
-        return runCatching {
-            NetworkInterface.getNetworkInterfaces().toList()
-                .filter { it.isUp && !it.isLoopback }
-                .flatMap { it.interfaceAddresses }
-                .mapNotNull { it.broadcast }
-        }.getOrDefault(emptyList())
-    }
+            .mapNotNull { address ->
+                address.broadcast
+                    ?: WakeOnLanLogic.broadcastOf(address.address.address, address.networkPrefixLength.toInt())?.let(InetAddress::getByAddress)
+            }
+    }.getOrDefault(emptyList())
 
     // ---- Learning a computer's address while it's connected ----
 

@@ -230,7 +230,8 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
 
         // Activate the chosen fragment and select the entry in the menu
         if (savedMenuEntry >= MENU_ENTRY_DEVICE_FIRST_ID && savedDevice != null) {
-            if (remoteMode && MousePadFragment.canOpen(KdeConnect.getInstance().getDevice(savedDevice))) {
+            val saved = KdeConnect.getInstance().getDevice(savedDevice)
+            if ((remoteMode && MousePadFragment.canOpen(saved)) || RemoteFragment.isOffline(saved)) {
                 // Upright from the first frame, instead of turning once the TV remote shows up
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             }
@@ -375,15 +376,21 @@ class MainActivity : AppCompatActivity(), OnSharedPreferenceChangeListener {
     val currentFragment: Fragment?
         get() = supportFragmentManager.findFragmentById(R.id.container)
 
-    // PocketConnect: a paired, connected device opens straight on the remote input page, in the mode used last
-    private fun deviceFragment(deviceId: String, fromDeviceList: Boolean): Fragment =
-        if (MousePadFragment.canOpen(KdeConnect.getInstance().getDevice(deviceId))) {
-            if (remoteMode) RemoteFragment.newInstance(deviceId) else MousePadFragment.newInstance(deviceId)
-        } else {
-            DeviceFragment.newInstance(deviceId, fromDeviceList)
+    /**
+     * PocketConnect: a paired, connected device opens straight on the remote input page, in the mode used last.
+     * A paired device that's offline opens on the TV remote's offline page, to wake it up or pick another.
+     */
+    private fun deviceFragment(deviceId: String, fromDeviceList: Boolean): Fragment {
+        val device = KdeConnect.getInstance().getDevice(deviceId)
+        return when {
+            MousePadFragment.canOpen(device) ->
+                if (remoteMode) RemoteFragment.newInstance(deviceId) else MousePadFragment.newInstance(deviceId)
+            RemoteFragment.isOffline(device) -> RemoteFragment.newInstance(deviceId)
+            else -> DeviceFragment.newInstance(deviceId, fromDeviceList)
         }
+    }
 
-    private val remoteMode: Boolean
+    val remoteMode: Boolean
         get() = PreferenceManager.getDefaultSharedPreferences(this)
             .getString(getString(R.string.cerz_input_mode_pref), INPUT_MODE_TOUCHPAD) == INPUT_MODE_REMOTE
 

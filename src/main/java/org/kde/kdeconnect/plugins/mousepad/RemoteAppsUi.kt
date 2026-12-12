@@ -71,7 +71,7 @@ internal fun Context.remoteAppStatus(app: RemoteApp, mpris: MprisPlugin?): Strin
     }
 }
 
-private fun Context.rounded(colorAttr: Int, radiusDp: Float) = GradientDrawable().apply {
+internal fun Context.rounded(colorAttr: Int, radiusDp: Float) = GradientDrawable().apply {
     cornerRadius = radiusDp * resources.displayMetrics.density
     setColor(MaterialColors.getColor(this@rounded, colorAttr, 0))
 }
@@ -145,7 +145,7 @@ class RemoteAppSwitcher(
     fun dismiss() = popup.dismiss()
 }
 
-private fun Context.selectableBackground(): Int {
+internal fun Context.selectableBackground(): Int {
     val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
     val res = attrs.getResourceId(0, 0)
     attrs.recycle()

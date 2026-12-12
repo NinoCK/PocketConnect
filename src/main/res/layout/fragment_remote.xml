@@ -76,336 +76,500 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
                 app:iconTint="?attr/colorOnTertiaryContainer" />
         </LinearLayout>
 
-        <!-- The app the remote is driving: tap to switch -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/app_chip"
-            style="@style/Widget.Material3.CardView.Filled"
+        <!-- Everything below the header while the computer is connected -->
+        <LinearLayout
+            android:id="@+id/online_view"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/colorSecondaryContainer"
-            app:cardCornerRadius="26dp"
-            app:strokeWidth="0dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
 
-            <LinearLayout
+            <!-- The app the remote is driving: tap to switch -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/app_chip"
+                style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="14dp">
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                app:cardCornerRadius="26dp"
+                app:strokeWidth="0dp">
 
-                <ImageView
-                    android:id="@+id/app_icon"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:importantForAccessibility="no"
-                    android:scaleType="fitCenter" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="14dp">
 
-                <TextView
-                    android:id="@+id/app_name"
-                    android:layout_width="0dp"
+                    <ImageView
+                        android:id="@+id/app_icon"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:id="@+id/app_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:id="@+id/status_dot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/cerz_dot" />
+
+                    <TextView
+                        android:id="@+id/device_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxWidth="110dp"
+                        android:singleLine="true"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <ImageView
+                        android:id="@+id/app_expand"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="4dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/cerz_expand"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- What's playing in that app -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/media_card"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="28dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnSecondaryContainer"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
 
-                <View
-                    android:id="@+id/status_dot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/cerz_dot" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/device_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:ellipsize="end"
-                    android:maxWidth="110dp"
-                    android:singleLine="true"
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:textColor="?attr/colorOnSecondaryContainer" />
+                        <TextView
+                            android:id="@+id/title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textAppearance="?attr/textAppearanceTitleSmall"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/app_expand"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="4dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/cerz_expand"
-                    app:tint="?attr/colorOnSecondaryContainer" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                        <TextView
+                            android:id="@+id/artist"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <!-- What's playing in that app -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/media_card"
-            style="@style/Widget.Material3.CardView.Filled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="28dp"
-            app:strokeWidth="0dp">
+                        <LinearLayout
+                            android:id="@+id/progress_block"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
 
+                            <!-- Fixed height: the indicator grows by its wave while playing and shrinks when
+                                 paused, this keeps the card from jumping between the two -->
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="14dp"
+                                android:layout_marginTop="2dp">
+
+                                <com.google.android.material.progressindicator.LinearProgressIndicator
+                                    android:id="@+id/progress"
+                                    style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center_vertical"
+                                    android:max="10000" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/position"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFeatureSettings="tnum"
+                                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                <TextView
+                                    android:id="@+id/length"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFeatureSettings="tnum"
+                                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Arrows and OK, as big as the screen allows -->
+            <org.kde.kdeconnect.plugins.mousepad.DpadView
+                android:id="@+id/dpad"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:layout_weight="1" />
+
+            <!-- Back, play and mute -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="12dp">
+                android:baselineAligned="false"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        android:textAppearance="?attr/textAppearanceTitleSmall"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textStyle="bold" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/back"
+                        style="@style/PocketRemote.IconButton.Large"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="@string/cerz_remote_back"
+                        app:icon="@drawable/cerz_back" />
 
                     <TextView
-                        android:id="@+id/artist"
-                        android:layout_width="match_parent"
+                        style="@style/PocketRemote.Caption"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:singleLine="true"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:layout_marginTop="6dp"
+                        android:importantForAccessibility="no"
+                        android:text="@string/cerz_remote_back" />
+                </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/progress_block"
-                        android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/play"
+                        style="@style/PocketRemote.IconButton.Filled"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:checkable="true"
+                        android:contentDescription="@string/cerz_remote_play"
+                        app:backgroundTint="?attr/colorPrimary"
+                        app:icon="@drawable/cerz_play"
+                        app:iconTint="?attr/colorOnPrimary" />
+
+                    <TextView
+                        android:id="@+id/play_label"
+                        style="@style/PocketRemote.Caption"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:layout_marginTop="6dp"
+                        android:importantForAccessibility="no"
+                        android:text="@string/cerz_remote_play" />
+                </LinearLayout>
 
-                        <!-- Fixed height: the indicator grows by its wave while playing and shrinks when
-                             paused, this keeps the card from jumping between the two -->
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="14dp"
-                            android:layout_marginTop="2dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                            <com.google.android.material.progressindicator.LinearProgressIndicator
-                                android:id="@+id/progress"
-                                style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center_vertical"
-                                android:max="10000" />
-                        </FrameLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/mute"
+                        style="@style/PocketRemote.IconButton.Large"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:checkable="true"
+                        android:contentDescription="@string/cerz_remote_mute"
+                        app:icon="@drawable/cerz_volume_up" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/position"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="?attr/textAppearanceLabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-
-                            <TextView
-                                android:id="@+id/length"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="?attr/textAppearanceLabelSmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
-                        </LinearLayout>
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/mute_label"
+                        style="@style/PocketRemote.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:importantForAccessibility="no"
+                        android:text="@string/cerz_remote_mute" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- Arrows and OK, as big as the screen allows -->
-        <org.kde.kdeconnect.plugins.mousepad.DpadView
-            android:id="@+id/dpad"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            android:layout_weight="1" />
-
-        <!-- Back, play and mute -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:gravity="bottom"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <!-- Seek back, label, seek forward -->
+            <com.google.android.material.button.MaterialButtonGroup
+                style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
+                android:layout_width="match_parent"
+                android:baselineAligned="false"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/back"
-                    style="@style/PocketRemote.IconButton.Large"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="@string/cerz_remote_back"
-                    app:icon="@drawable/cerz_back" />
-
-                <TextView
-                    style="@style/PocketRemote.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:importantForAccessibility="no"
-                    android:text="@string/cerz_remote_back" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+                    android:id="@+id/seek_back"
+                    style="@style/PocketRemote.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    app:icon="@drawable/cerz_replay" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/play"
-                    style="@style/PocketRemote.IconButton.Filled"
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:checkable="true"
-                    android:contentDescription="@string/cerz_remote_play"
-                    app:backgroundTint="?attr/colorPrimary"
-                    app:icon="@drawable/cerz_play"
-                    app:iconTint="?attr/colorOnPrimary" />
-
-                <TextView
-                    android:id="@+id/play_label"
-                    style="@style/PocketRemote.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    style="@style/PocketRemote.Segment.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="0.9"
                     android:importantForAccessibility="no"
-                    android:text="@string/cerz_remote_play" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+                    android:text="@string/cerz_remote_seek" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mute"
-                    style="@style/PocketRemote.IconButton.Large"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:checkable="true"
-                    android:contentDescription="@string/cerz_remote_mute"
-                    app:icon="@drawable/cerz_volume_up" />
+                    android:id="@+id/seek_forward"
+                    style="@style/PocketRemote.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    app:icon="@drawable/cerz_forward"
+                    app:iconGravity="textEnd" />
+            </com.google.android.material.button.MaterialButtonGroup>
 
-                <TextView
-                    android:id="@+id/mute_label"
-                    style="@style/PocketRemote.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:importantForAccessibility="no"
-                    android:text="@string/cerz_remote_mute" />
-            </LinearLayout>
+            <!-- Volume down, level, volume up -->
+            <com.google.android.material.button.MaterialButtonGroup
+                style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
+                android:layout_width="match_parent"
+                android:baselineAligned="false"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/volume_down"
+                    style="@style/PocketRemote.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/cerz_remote_volume_down"
+                    app:icon="@drawable/cerz_remove" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/volume_level"
+                    style="@style/PocketRemote.Segment.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="0.9"
+                    android:lineSpacingMultiplier="0.9"
+                    android:maxLines="2"
+                    android:text="@string/cerz_remote_volume" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/volume_up"
+                    style="@style/PocketRemote.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/cerz_remote_volume_up"
+                    app:icon="@drawable/cerz_add" />
+            </com.google.android.material.button.MaterialButtonGroup>
         </LinearLayout>
 
-        <!-- Seek back, label, seek forward -->
-        <com.google.android.material.button.MaterialButtonGroup
-            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
+        <!-- While the computer is offline: which one it is (tap to pick another), and the wake-up button -->
+        <LinearLayout
+            android:id="@+id/offline_view"
             android:layout_width="match_parent"
-            android:baselineAligned="false"
-            android:layout_height="56dp"
-            android:layout_marginTop="16dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/seek_back"
-                style="@style/PocketRemote.Segment"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                app:icon="@drawable/cerz_replay" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/computer_chip"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                app:cardCornerRadius="26dp"
+                app:strokeWidth="0dp">
 
-            <com.google.android.material.button.MaterialButton
-                style="@style/PocketRemote.Segment.Label"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <ImageView
+                        android:id="@+id/computer_icon"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:id="@+id/computer_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:id="@+id/computer_dot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/cerz_dot" />
+
+                    <TextView
+                        android:id="@+id/computer_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:singleLine="true"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="4dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/cerz_expand"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <Space
                 android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="0.9"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- The big power button; a wavy ring turns around it while the computer wakes up -->
+            <FrameLayout
+                android:layout_width="184dp"
+                android:layout_height="184dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/waking"
+                    style="@style/Widget.Material3Expressive.CircularProgressIndicator.Wavy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminate="true"
+                    android:visibility="invisible"
+                    app:indicatorSize="180dp"
+                    app:trackThickness="6dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/wake"
+                    style="@style/PocketRemote.IconButton.Hero"
+                    android:layout_width="136dp"
+                    android:layout_height="136dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/cerz_wol_wake"
+                    app:icon="@drawable/cerz_power" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/wake_caption"
+                style="@style/PocketRemote.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:importantForAccessibility="no"
-                android:text="@string/cerz_remote_seek" />
+                android:text="@string/cerz_wol_wake" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/seek_forward"
-                style="@style/PocketRemote.Segment"
+            <TextView
+                android:id="@+id/offline_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/offline_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <Space
                 android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                app:icon="@drawable/cerz_forward"
-                app:iconGravity="textEnd" />
-        </com.google.android.material.button.MaterialButtonGroup>
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-        <!-- Volume down, level, volume up -->
-        <com.google.android.material.button.MaterialButtonGroup
-            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
-            android:layout_width="match_parent"
-            android:baselineAligned="false"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp">
-
+            <!-- The MAC it wakes, tap to change it -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/volume_down"
-                style="@style/PocketRemote.Segment"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/cerz_remote_volume_down"
-                app:icon="@drawable/cerz_remove" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/volume_level"
-                style="@style/PocketRemote.Segment.Label"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="0.9"
-                android:lineSpacingMultiplier="0.9"
-                android:maxLines="2"
-                android:text="@string/cerz_remote_volume" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/volume_up"
-                style="@style/PocketRemote.Segment"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/cerz_remote_volume_up"
-                app:icon="@drawable/cerz_add" />
-        </com.google.android.material.button.MaterialButtonGroup>
+                android:id="@+id/wol_settings"
+                style="@style/Widget.Material3Expressive.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                app:icon="@drawable/cerz_tune" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

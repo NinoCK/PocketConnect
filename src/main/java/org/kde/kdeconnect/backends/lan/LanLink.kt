@@ -46,6 +46,10 @@ class LanLink(
 
     override val name = "LanLink"
 
+    /** PocketConnect: the computer's address, remembered to wake it up later */
+    val remoteAddress: java.net.InetAddress?
+        get() = socket.inetAddress
+
     override fun disconnect() {
         Log.i(TAG, "Disconnect socket: ${socket.hashCode()}")
         try {

@@ -155,6 +155,12 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         <item name="iconSize">36dp</item>
     </style>
 
+    <!-- The offline page's power button, a big circle that squares up while pressed -->
+    <style name="PocketRemote.IconButton.Hero" parent="PocketRemote.IconButton.Filled">
+        <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.IconButton.Xlarge</item>
+        <item name="iconSize">56dp</item>
+    </style>
+
     <!-- The segments of a connected button group (seek and volume rows) -->
     <style name="PocketRemote.Segment" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.Medium</item>

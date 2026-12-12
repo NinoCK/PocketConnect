@@ -1,0 +1,2 @@
+1.40.1:
+A computer that goes to sleep now shows as offline within seconds instead of staying "connected" until the app restarts. On the offline page the big button is the one that wakes it; the power menu in the corner comes back with the computer.

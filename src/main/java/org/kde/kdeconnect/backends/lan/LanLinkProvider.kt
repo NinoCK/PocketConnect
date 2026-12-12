@@ -284,6 +284,8 @@ class LanLinkProvider(private val context: Context) : BaseLinkProvider() {
         } catch (e: SocketException) {
             Log.e("LanLink", "Exception", e)
         }
+        // PocketConnect: notice a computer that went to sleep in seconds, not hours
+        TcpLiveness.tune(socket)
     }
 
     /**

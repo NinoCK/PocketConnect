@@ -38,7 +38,11 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
   subnet and to its last address). The remote comes back by itself once the PC connects, or says it
   didn't answer after two minutes. The MAC is found by asking the PC over NetBIOS while it's
   connected (Windows answers; Samba usually doesn't), or typed in from the power menu's
-  "Wake-on-LAN…" or the offline page. The top-right power button wakes the PC while it's offline.
+  "Wake-on-LAN…" or the offline page. The header's power menu hides while the PC is offline.
+- **Sleeping PCs show as offline:** a PC that suspends closes nothing, so LAN connections now use
+  TCP keepalive after 15 s of silence and drop once anything goes unacknowledged for 10 s (about
+  half a minute when idle). After a run command (suspend, shut down…) the app asks the PC for its
+  media players every 2 s for 40 s, so the offline page shows ~12 s after it sleeps.
 - **App drawer:** a searchable grid of the computer's installed apps; tap one to open it there
   (GSConnect's App Launcher, `kdeconnect.applauncher` packets). Icons are cached on disk.
 - **Pocket cards for PocketLauncher:** one card per paired computer in PocketLauncher's panel, with

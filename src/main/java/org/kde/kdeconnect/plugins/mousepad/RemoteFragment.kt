@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
@@ -29,8 +30,13 @@ import androidx.core.os.bundleOf
 import androidx.core.text.inSpans
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import kotlinx.coroutines.launch
+import org.kde.kdeconnect.BackgroundService
 import org.kde.kdeconnect.Device
 import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.NetworkPacket
@@ -46,7 +52,9 @@ import org.kde.kdeconnect.plugins.runcommand.RunCommandPlugin
 import org.kde.kdeconnect.plugins.systemvolume.Sink
 import org.kde.kdeconnect.plugins.systemvolume.SystemVolumePlugin
 import org.kde.kdeconnect.ui.MainActivity
-import org.kde.kdeconnect.ui.compose.components.addDeviceDisconnectedOverlay
+import org.kde.kdeconnect.wakeonlan.WakeOnLan
+import org.kde.kdeconnect.wakeonlan.WakeOnLanLogic
+import org.kde.kdeconnect.wakeonlan.WakeOnLanStore
 import org.kde.kdeconnect_tp.R
 import org.kde.kdeconnect_tp.databinding.FragmentRemoteBinding
 import kotlin.math.roundToInt
@@ -59,6 +67,9 @@ import com.google.android.material.R as MaterialR
  * picked for the remote (AppLauncherPlugin) and opens the one picked. Above the arrows is what that
  * app's media player is playing; play, seek, volume and mute go to that player (MprisPlugin) and to
  * the PC's speakers (SystemVolumePlugin), with the phone's volume keys too.
+ *
+ * While the PC is offline the page says so, with a chip to pick another paired computer and a big
+ * power button that wakes it with Wake-on-LAN; the remote comes back once the PC connects.
  */
 class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener, RemoteInputPage {
 
@@ -73,6 +84,11 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     private var listenedSink: Sink? = null
 
     private var switcher: RemoteAppSwitcher? = null
+    private var picker: ComputerPicker? = null
+    private lateinit var wol: WakeOnLanStore
+    private var shownOnline: Boolean? = null
+    private var leaving = false // Handed over to another page, waiting for it to replace this one
+    private var lastRefresh = 0L // While waking: when the phone last looked for the PC
     private var mutedVolume: Int? = null // MPRIS fallback: the volume to go back to on unmute
     private var fallbackPlayer: String? = null // Shown for an app without a player of its own
 
@@ -82,6 +98,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
             bindPlugins()
             updatePosition()
             updateConnection()
+            updateState()
             ui.postDelayed(this, 1000)
         }
     }
@@ -113,14 +130,15 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         // The root carries the Material 3 Expressive overlay; popups and sheets use it too
         themed = binding.root.context
         store = RemoteApps(requireContext(), deviceId)
+        wol = WakeOnLanStore(requireContext())
 
+        // Offline it's the wake-up page; connected without remote input, the device page says why
         val device = KdeConnect.getInstance().getDevice(deviceId)
-        if (device?.getPlugin<MousePadPlugin>() == null) {
+        if (device == null || !device.isPaired || lacksRemoteInput(device)) {
             main.onDeviceSelected(device?.deviceId)
             return
         }
         this.device = device
-        binding.root.addDeviceDisconnectedOverlay(device)
         binding.root.setOnApplyWindowInsetsListenerCompat { v, insets ->
             val safe = insets.getSafeDrawInsets()
             v.updatePadding(safe.left, safe.top, safe.right, safe.bottom)
@@ -130,8 +148,11 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         binding.openMenu.setOnClickListener { main.openDrawer() }
         RemoteToggle.bind(binding.remoteToggle, tvRemote = true) { tv -> if (!tv) main.setRemoteMode(false) }
         binding.settings.setOnClickListener { openAppsSheet() }
-        binding.power.setOnClickListener(::showPowerMenu)
+        binding.power.setOnClickListener { if (isOnline()) showPowerMenu(it) else wake() }
         binding.appChip.setOnClickListener { openSwitcher() }
+        binding.computerChip.setOnClickListener { openComputerPicker() }
+        binding.wake.setOnClickListener { wake() }
+        binding.wolSettings.setOnClickListener { openWakeOnLanDialog() }
 
         binding.dpad.onKey = { key ->
             val keyCode = when (key) {
@@ -154,6 +175,13 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         binding.deviceName.text = device.name
         bindPlugins()
         updateAll()
+        updateState()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                device.isReachableFlow.collect { updateState() }
+            }
+        }
     }
 
     override fun onResume() {
@@ -176,6 +204,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
 
     override fun onDestroyView() {
         switcher?.dismiss()
+        picker?.dismiss()
         ui.removeCallbacksAndMessages(null)
         (activity as? MainActivity)?.let { if (it.currentFragment !is RemoteInputPage) it.setFullscreen(false) }
         super.onDestroyView()
@@ -362,6 +391,162 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         binding.statusDot.contentDescription = getString(if (reachable) R.string.cerz_remote_connected else R.string.cerz_remote_disconnected)
     }
 
+    // ---- Online and offline ----
+
+    /** Connected with remote input loaded (reachability flips after the plugins load) */
+    private fun isOnline(): Boolean {
+        val device = device ?: return false
+        return device.isReachableFlow.value && device.getPlugin<MousePadPlugin>() != null
+    }
+
+    /**
+     * Connected, plugins loaded, but remote input is off. While a link is added or removed the plugins
+     * change before the reachability flow does, so both have to say connected.
+     */
+    private fun lacksRemoteInput(device: Device) =
+        device.isReachable && device.isReachableFlow.value && device.getPlugin<MousePadPlugin>() == null
+
+    private fun updateState() {
+        if (!hasBinding || leaving) return
+        val device = device ?: return
+        val main = activity as? MainActivity ?: return
+        val online = isOnline()
+        if (online) {
+            WakeOnLan.stopWaiting(deviceId)
+            // Opened offline from the touchpad: back to the touchpad now it's here
+            if (!main.remoteMode) return leaveFor(main)
+        } else if (lacksRemoteInput(device)) {
+            return leaveFor(main)
+        }
+        if (shownOnline != online) {
+            shownOnline = online
+            binding.onlineView.isVisible = online
+            binding.offlineView.isVisible = !online
+            binding.remoteToggle.root.isVisible = online
+            binding.settings.isVisible = online
+            if (online) {
+                picker?.dismiss()
+                // Learn its MAC now, to wake it once it sleeps (no-op when one was typed in)
+                if (wol.mac(deviceId) == null) WakeOnLan.findMac(requireContext(), deviceId, device.lanAddress)
+                bindPlugins(force = isResumed)
+                if (isResumed) {
+                    launcher?.requestAppList()
+                    volume?.requestSinkList()
+                }
+                updateAll()
+            } else {
+                switcher?.dismiss()
+            }
+        }
+        if (!online) updateOffline(device)
+    }
+
+    private fun leaveFor(main: MainActivity) {
+        leaving = true
+        main.onDeviceSelected(deviceId)
+    }
+
+    private fun updateOffline(device: Device) {
+        val name = device.name
+        val mac = wol.mac(deviceId)
+        val waking = WakeOnLan.wakingFor(deviceId)
+        val isWaking = waking != null && waking < WakeOnLan.WAKE_TIMEOUT_MS
+        val noAnswer = waking != null && !isWaking
+
+        binding.computerIcon.setImageDrawable(device.icon)
+        binding.computerName.text = name
+        val status = getString(if (isWaking) R.string.cerz_wol_waking_short else R.string.cerz_wol_offline)
+        binding.computerStatus.text = status
+        val dot = if (isWaking) color(androidx.appcompat.R.attr.colorPrimary) else color(androidx.appcompat.R.attr.colorError)
+        binding.computerDot.backgroundTintList = ColorStateList.valueOf(dot)
+        binding.computerChip.contentDescription = "${getString(R.string.cerz_computers_switch)}: $name, $status"
+
+        binding.waking.visibility = if (isWaking) View.VISIBLE else View.INVISIBLE
+        when {
+            isWaking -> {
+                binding.offlineTitle.text = getString(R.string.cerz_wol_waking_title, name)
+                binding.offlineSubtitle.setText(R.string.cerz_wol_waking_subtitle)
+            }
+            noAnswer -> {
+                binding.offlineTitle.text = getString(R.string.cerz_wol_no_answer_title, name)
+                binding.offlineSubtitle.setText(R.string.cerz_wol_no_answer_subtitle)
+            }
+            else -> {
+                binding.offlineTitle.text = getString(R.string.cerz_wol_offline_title, name)
+                val seen = wol.lastSeen(deviceId)
+                val seenText = if (seen > 0) {
+                    getString(R.string.cerz_wol_last_seen, requireContext().lastSeenText(seen))
+                } else {
+                    getString(R.string.cerz_wol_never_seen)
+                }
+                binding.offlineSubtitle.text = if (mac == null) seenText + "\n" + getString(R.string.cerz_wol_needs_mac) else seenText
+            }
+        }
+
+        // Without a MAC the power button is quieter, and sets Wake-on-LAN up when tapped
+        val ready = mac != null
+        binding.wake.backgroundTintList = ColorStateList.valueOf(
+            color(if (ready) androidx.appcompat.R.attr.colorPrimary else MaterialR.attr.colorSurfaceContainerHighest)
+        )
+        binding.wake.iconTint = ColorStateList.valueOf(
+            color(if (ready) MaterialR.attr.colorOnPrimary else MaterialR.attr.colorOnSurfaceVariant)
+        )
+        binding.wake.contentDescription = getString(if (ready) R.string.cerz_wol_wake else R.string.cerz_wol_set_up)
+        binding.wolSettings.text = mac?.let { getString(R.string.cerz_wol_ready, WakeOnLanLogic.formatMac(it)) } ?: getString(R.string.cerz_wol_set_up)
+
+        // While it wakes, keep looking for it so the remote is back the moment it's up
+        val now = SystemClock.elapsedRealtime()
+        if (isWaking && isResumed && now - lastRefresh > REFRESH_WHILE_WAKING_MS) {
+            lastRefresh = now
+            BackgroundService.ForceRefreshConnections(requireContext())
+        }
+    }
+
+    private fun wake() {
+        if (device == null) return
+        val mac = wol.mac(deviceId) ?: return openWakeOnLanDialog(wakeAfter = true)
+        binding.wake.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        WakeOnLan.wake(requireContext(), deviceId, mac) { result ->
+            ui.post {
+                val context = context ?: return@post
+                val message = when (result) {
+                    WakeOnLan.Result.SENT -> {
+                        lastRefresh = 0
+                        null
+                    }
+                    WakeOnLan.Result.NO_LOCAL_NETWORK -> R.string.cerz_wol_no_network
+                    WakeOnLan.Result.NO_PERMISSION -> R.string.cerz_wol_no_permission
+                    WakeOnLan.Result.FAILED -> R.string.cerz_wol_failed
+                }
+                if (message != null) {
+                    // Not sent, so not waiting either (an earlier wake-up's wait ends too)
+                    WakeOnLan.stopWaiting(deviceId)
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                }
+                updateState()
+            }
+        }
+    }
+
+    private fun openWakeOnLanDialog(wakeAfter: Boolean = false) {
+        val device = device ?: return
+        showWakeOnLanDialog(themed, device) { saved ->
+            if (!hasBinding) return@showWakeOnLanDialog
+            updateState()
+            if (saved && wakeAfter && !isOnline()) wake()
+        }
+    }
+
+    private fun openComputerPicker() {
+        val main = activity as? MainActivity ?: return
+        picker = ComputerPicker(
+            themed,
+            deviceId,
+            onPick = { picked -> if (picked.deviceId != deviceId) main.onDeviceSelected(picked.deviceId) },
+            onPairNew = { main.onDeviceSelected(null) },
+        ).also { it.show(binding.computerChip) }
+    }
+
     // ---- Actions ----
 
     private fun sendKey(keyCode: Int) {
@@ -485,6 +670,11 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
                     true
                 }
             }
+            // Set up waking it before it sleeps
+            menu.add(R.string.cerz_wol_settings).setIcon(R.drawable.cerz_power).setOnMenuItemClickListener {
+                openWakeOnLanDialog()
+                true
+            }
         }.show()
     }
 
@@ -541,8 +731,12 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         private const val TAG = "tv_remote"
         private const val VOLUME_STEP = 5
         private const val ONLINE_GREEN = 0xFF3DDC84.toInt()
+        private const val REFRESH_WHILE_WAKING_MS = 4000L
 
         fun newInstance(deviceId: String) = RemoteFragment().apply { arguments = bundleOf(ARG_DEVICE_ID to deviceId) }
+
+        /** A paired computer that isn't connected: the page opens on its wake-up state */
+        fun isOffline(device: Device?) = device != null && device.isPaired && !device.isReachable
     }
 }
 

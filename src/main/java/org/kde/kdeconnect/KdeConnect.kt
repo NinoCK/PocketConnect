@@ -29,6 +29,8 @@ import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory
 import org.kde.kdeconnect.pocketcards.PocketCards
 import org.kde.kdeconnect.ui.ThemeUtil
+import org.kde.kdeconnect.wakeonlan.WakeOnLan
+import org.kde.kdeconnect.wakeonlan.WakeOnLanStore
 import org.kde.kdeconnect_tp.BuildConfig
 import org.slf4j.impl.HandroidLoggerAdapter
 import java.security.cert.CertificateException
@@ -177,6 +179,7 @@ class KdeConnect : Application() {
         }
 
         override fun unpaired(device: Device) {
+            WakeOnLanStore(this@KdeConnect).forget(device.deviceId)
             onDeviceListChanged()
             if (!device.isReachable) {
                 scheduleForDeletion(device)
@@ -195,6 +198,7 @@ class KdeConnect : Application() {
                 devices[link.deviceId] = device
                 device.addPairingCallback(devicePairingCallback)
             }
+            WakeOnLan.onConnected(this@KdeConnect, device, link)
             onDeviceListChanged()
         }
 
@@ -204,6 +208,7 @@ class KdeConnect : Application() {
             Log.i("KDE/onConnectionLost", "removeLink, deviceId: ${link.deviceId}")
             if (device != null) {
                 device.removeLink(link)
+                WakeOnLan.onDisconnected(this@KdeConnect, device)
                 if (!device.isReachable && !device.isPaired) {
                     scheduleForDeletion(device)
                 }

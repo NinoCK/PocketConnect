@@ -1,0 +1,2 @@
+1.40.0:
+Wake-on-LAN from the TV remote. When the computer is offline the remote shows which one it is (tap to switch between your paired computers, even offline ones), when it was last connected, and a big power button that wakes it up; the top-right power button does too. The remote comes back by itself as soon as the computer connects. The MAC address is found automatically on Windows, or typed in once.

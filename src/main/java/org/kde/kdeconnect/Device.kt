@@ -322,6 +322,10 @@ class Device : PacketReceiver {
     val isReachable: Boolean
         get() = links.isNotEmpty()
 
+    /** PocketConnect: the computer's address on the LAN connection, if it's connected over one */
+    val lanAddress: java.net.InetAddress?
+        get() = links.firstNotNullOfOrNull { (it as? org.kde.kdeconnect.backends.lan.LanLink)?.remoteAddress }
+
     fun addLink(link: BaseLink) {
         var unsent = emptyList<NetworkPacketWithCallback>()
         synchronized(sendChannel) {

@@ -32,6 +32,13 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
   remote (Jellyfin, VacuumTube…) and shows what each one plays; above the arrows is the current app's
   title and progress. Volume and mute drive the PC's speakers (falling back to the player),
   the phone's volume keys too. Power closes the app in front or runs one of the PC's commands.
+- **Wake-on-LAN:** a paired computer that's offline opens on the TV remote's offline page: a chip
+  naming it (tap to pick any paired computer, connected or not), when it was last connected, and a
+  big power button that wakes it with a magic packet (broadcast on Wi-Fi to ports 9 and 7, to the
+  subnet and to its last address). The remote comes back by itself once the PC connects, or says it
+  didn't answer after two minutes. The MAC is found by asking the PC over NetBIOS while it's
+  connected (Windows answers; Samba usually doesn't), or typed in from the power menu's
+  "Wake-on-LAN…" or the offline page. The top-right power button wakes the PC while it's offline.
 - **App drawer:** a searchable grid of the computer's installed apps; tap one to open it there
   (GSConnect's App Launcher, `kdeconnect.applauncher` packets). Icons are cached on disk.
 - **Pocket cards for PocketLauncher:** one card per paired computer in PocketLauncher's panel, with

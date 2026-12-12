@@ -198,6 +198,8 @@ class RunCommandPlugin : Plugin() {
         val np = NetworkPacket(PACKET_TYPE_RUNCOMMAND_REQUEST)
         np["key"] = cmdKey
         device.sendPacket(np)
+        // PocketConnect: it may be suspend or shut down; if so, show the PC offline soon after
+        org.kde.kdeconnect.backends.lan.TcpLiveness.probeAfterCommand(device)
     }
 
     private fun requestCommandList() {

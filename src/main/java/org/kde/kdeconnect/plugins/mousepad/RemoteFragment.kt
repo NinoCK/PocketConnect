@@ -69,7 +69,8 @@ import com.google.android.material.R as MaterialR
  * the PC's speakers (SystemVolumePlugin), with the phone's volume keys too.
  *
  * While the PC is offline the page says so, with a chip to pick another paired computer and a big
- * power button that wakes it with Wake-on-LAN; the remote comes back once the PC connects.
+ * power button that wakes it with Wake-on-LAN (the header's power menu hides meanwhile); the remote
+ * comes back once the PC connects.
  */
 class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener, RemoteInputPage {
 
@@ -148,7 +149,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         binding.openMenu.setOnClickListener { main.openDrawer() }
         RemoteToggle.bind(binding.remoteToggle, tvRemote = true) { tv -> if (!tv) main.setRemoteMode(false) }
         binding.settings.setOnClickListener { openAppsSheet() }
-        binding.power.setOnClickListener { if (isOnline()) showPowerMenu(it) else wake() }
+        binding.power.setOnClickListener(::showPowerMenu)
         binding.appChip.setOnClickListener { openSwitcher() }
         binding.computerChip.setOnClickListener { openComputerPicker() }
         binding.wake.setOnClickListener { wake() }
@@ -424,6 +425,8 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
             binding.offlineView.isVisible = !online
             binding.remoteToggle.root.isVisible = online
             binding.settings.isVisible = online
+            // Offline, the big button in the middle is the one that wakes it
+            binding.power.isVisible = online
             if (online) {
                 picker?.dismiss()
                 // Learn its MAC now, to wake it once it sleeps (no-op when one was typed in)
@@ -436,6 +439,8 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
                 updateAll()
             } else {
                 switcher?.dismiss()
+                // Look for it once: a connection the phone dropped while dozing comes back at once
+                if (WakeOnLan.wakingFor(deviceId) == null) BackgroundService.ForceRefreshConnections(requireContext())
             }
         }
         if (!online) updateOffline(device)

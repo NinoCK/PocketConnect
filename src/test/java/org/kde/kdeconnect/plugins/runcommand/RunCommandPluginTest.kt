@@ -36,6 +36,9 @@ class RunCommandPluginTest {
                 packet = sentPacket
             }
             every { onPluginsChanged() } returns Unit
+            // PocketConnect: running a command starts probing the connection, which ends at once when unreachable
+            every { deviceId } returns "test_device"
+            every { isReachable } returns false
         }
         runCommandPlugin = RunCommandPlugin().apply {
             setContext(context, device)

@@ -31,7 +31,8 @@ or [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on 
   seek, volume and mute, in Material 3 Expressive. An app switcher opens the PC apps picked for the
   remote (Jellyfin, VacuumTube…) and shows what each one plays; above the arrows is the current app's
   title and progress. Volume and mute drive the PC's speakers (falling back to the player),
-  the phone's volume keys too. Power closes the app in front or runs one of the PC's commands.
+  the phone's volume keys too. GSConnect doesn't say which output is the default, so with several
+  outputs they all move together (each from its own level), or the one picked by tapping the level. Power closes the app in front or runs one of the PC's commands.
 - **Wake-on-LAN:** a paired computer that's offline opens on the TV remote's offline page: a chip
   naming it (tap to pick any paired computer, connected or not), when it was last connected, and a
   big power button that wakes it with a magic packet (broadcast on Wi-Fi to ports 9 and 7, to the

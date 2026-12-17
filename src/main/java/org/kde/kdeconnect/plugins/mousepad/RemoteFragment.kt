@@ -4,7 +4,6 @@
 
 package org.kde.kdeconnect.plugins.mousepad
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -21,7 +20,6 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MenuItem
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -33,7 +31,6 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import kotlinx.coroutines.launch
 import org.kde.kdeconnect.BackgroundService
@@ -43,7 +40,6 @@ import org.kde.kdeconnect.NetworkPacket
 import org.kde.kdeconnect.base.BaseFragment
 import org.kde.kdeconnect.extensions.getSafeDrawInsets
 import org.kde.kdeconnect.extensions.setOnApplyWindowInsetsListenerCompat
-import org.kde.kdeconnect.helpers.calculateNewVolume
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.applauncher.AppLauncherPlugin
 import org.kde.kdeconnect.plugins.mpris.MprisPlugin
@@ -66,7 +62,7 @@ import com.google.android.material.R as MaterialR
  * Arrows, OK and Back are key presses (MousePadPlugin). The app button switches between the PC apps
  * picked for the remote (AppLauncherPlugin) and opens the one picked. Above the arrows is what that
  * app's media player is playing; play, seek, volume and mute go to that player (MprisPlugin) and to
- * the PC's speakers (SystemVolumePlugin), with the phone's volume keys too.
+ * the PC's speakers (SystemVolumePlugin, outputs picked by RemoteVolume), with the phone's volume keys too.
  *
  * While the PC is offline the page says so, with a chip to pick another paired computer and a big
  * power button that wakes it with Wake-on-LAN (the header's power menu hides meanwhile); the remote
@@ -82,7 +78,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     private var mpris: MprisPlugin? = null
     private var launcher: AppLauncherPlugin? = null
     private var volume: SystemVolumePlugin? = null
-    private var listenedSink: Sink? = null
+    private var listenedSinks: List<Sink> = emptyList()
 
     private var switcher: RemoteAppSwitcher? = null
     private var picker: ComputerPicker? = null
@@ -108,7 +104,7 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     private val sinkListener = object : SystemVolumePlugin.SinkListener, Sink.UpdateListener {
         override fun sinksChanged() {
             ui.post {
-                listenToDefaultSink()
+                listenToSinks()
                 updateVolume()
             }
         }
@@ -170,8 +166,9 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         binding.mute.setOnClickListener { toggleMute() }
         binding.seekBack.setOnClickListener { seek(-(store.current?.back ?: RemoteApp.DEFAULT_SEEK)) }
         binding.seekForward.setOnClickListener { seek(store.current?.forward ?: RemoteApp.DEFAULT_SEEK) }
-        repeatWhileHeld(binding.volumeDown) { changeVolume(-VOLUME_STEP) }
-        repeatWhileHeld(binding.volumeUp) { changeVolume(VOLUME_STEP) }
+        binding.volumeDown.repeatWhileHeld(ui) { changeVolume(-VOLUME_STEP) }
+        binding.volumeUp.repeatWhileHeld(ui) { changeVolume(VOLUME_STEP) }
+        binding.volumeLevel.setOnClickListener(::showOutputMenu)
 
         binding.deviceName.text = device.name
         bindPlugins()
@@ -233,12 +230,11 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         val newVolume = device.getPlugin<SystemVolumePlugin>()
         if (force || newVolume !== volume) {
             volume?.removeSinkListener(sinkListener)
-            listenedSink?.removeListener(sinkListener)
-            listenedSink = null
+            stopListeningToSinks()
             volume = newVolume
             if (isResumed || force) {
                 newVolume?.addSinkListener(sinkListener)
-                listenToDefaultSink()
+                listenToSinks()
             }
         }
     }
@@ -248,19 +244,23 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         mpris?.removePlayerListUpdatedHandler(TAG)
         launcher?.removeAppsUpdatedHandler(TAG)
         volume?.removeSinkListener(sinkListener)
-        listenedSink?.removeListener(sinkListener)
-        listenedSink = null
+        stopListeningToSinks()
     }
 
-    private fun listenToDefaultSink() {
-        val sink = defaultSink()
-        if (sink === listenedSink) return
-        listenedSink?.removeListener(sinkListener)
-        listenedSink = sink
-        sink?.addListener(sinkListener)
+    // Every output, since the remote may act on several (see RemoteVolume)
+    private fun listenToSinks() {
+        stopListeningToSinks()
+        listenedSinks = volume?.sinks?.toList().orEmpty()
+        listenedSinks.forEach { it.addListener(sinkListener) }
     }
 
-    private fun defaultSink(): Sink? = volume?.sinks?.let { sinks -> sinks.firstOrNull { it.isDefault } ?: sinks.firstOrNull() }
+    private fun stopListeningToSinks() {
+        listenedSinks.forEach { it.removeListener(sinkListener) }
+        listenedSinks = emptyList()
+    }
+
+    /** The PC's outputs the volume buttons and mute act on; empty without the System Volume plugin's list */
+    private fun outputs(): List<Sink> = RemoteVolume.targets(volume?.sinks.orEmpty(), store.output)
 
     /**
      * The current app's player; with no player of its own, whatever plays on the PC. That one is kept while
@@ -354,12 +354,12 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
 
     private fun updateVolume() {
         if (!hasBinding) return
-        val sink = defaultSink()
+        val outputs = outputs()
         val level: Int?
         val muted: Boolean
-        if (sink != null) {
-            level = percent(sink.volume, sink.maxVolume)
-            muted = sink.mute
+        if (outputs.isNotEmpty()) {
+            level = RemoteVolume.level(outputs)
+            muted = RemoteVolume.isMuted(outputs)
         } else {
             val p = player()?.takeIf { it.isSetVolumeAllowed }
             level = p?.volume
@@ -374,7 +374,12 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
                 append(level?.toString() ?: "–")
             }
         binding.volumeLevel.text = label
-        binding.volumeLevel.contentDescription = getString(R.string.cerz_remote_volume) + " " + (level ?: "")
+        // Several outputs and the PC doesn't say which one plays: the level picks one
+        val canPick = RemoteVolume.canPick(volume?.sinks.orEmpty())
+        binding.volumeLevel.isClickable = canPick
+        binding.volumeLevel.isFocusable = canPick
+        binding.volumeLevel.contentDescription = getString(R.string.cerz_remote_volume) + " " + (level ?: "") +
+            if (canPick) ". " + getString(R.string.cerz_remote_pick_output) else ""
 
         binding.mute.isChecked = muted
         binding.mute.setIconResource(if (muted) R.drawable.cerz_volume_off else R.drawable.cerz_volume_up)
@@ -588,12 +593,13 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     }
 
     private fun changeVolume(step: Int) {
-        val sink = defaultSink()
-        if (sink != null) {
+        val outputs = outputs()
+        if (outputs.isNotEmpty()) {
             val plugin = volume ?: return
-            val newVolume = calculateNewVolume(sink.volume, sink.maxVolume, step)
-            if (newVolume != sink.volume) plugin.sendVolume(sink.name, newVolume)
-            if (sink.mute && step > 0) plugin.sendMute(sink.name, false)
+            for (change in RemoteVolume.changes(outputs, step)) {
+                change.volume?.let { plugin.sendVolume(change.name, it) }
+                if (change.unmute) plugin.sendMute(change.name, false)
+            }
             return
         }
         val p = player()?.takeIf { it.isSetVolumeAllowed } ?: return
@@ -605,10 +611,11 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     }
 
     private fun toggleMute() {
-        val sink = defaultSink()
-        if (sink != null) {
+        val outputs = outputs()
+        if (outputs.isNotEmpty()) {
             // The button already shows the new state, the PC confirms it
-            volume?.sendMute(sink.name, !sink.mute)
+            val mute = !RemoteVolume.isMuted(outputs)
+            outputs.forEach { volume?.sendMute(it.name, mute) }
             return
         } else {
             val p = player()?.takeIf { it.isSetVolumeAllowed }
@@ -683,34 +690,24 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
         }.show()
     }
 
-    /** Fires on press and keeps firing while held, like a remote's volume buttons */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun repeatWhileHeld(button: MaterialButton, action: () -> Unit) {
-        val repeat = object : Runnable {
-            override fun run() {
-                button.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                action()
-                ui.postDelayed(this, 150)
+    /** Which output the volume buttons drive, when the PC (GSConnect) doesn't say which is the default */
+    private fun showOutputMenu(anchor: View) {
+        val sinks = volume?.sinks?.sortedBy { it.description.ifBlank { it.name } }.orEmpty()
+        if (!RemoteVolume.canPick(sinks)) return
+        val picked = store.output?.takeIf { name -> sinks.any { it.name == name } }
+        anchor.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        PopupMenu(themed, anchor).apply {
+            menu.add(0, 0, 0, R.string.cerz_remote_all_outputs).isChecked = picked == null
+            sinks.forEachIndexed { i, sink ->
+                menu.add(0, i + 1, i + 1, sink.description.ifBlank { sink.name }).isChecked = sink.name == picked
             }
-        }
-        button.setOnTouchListener { v, e ->
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    v.isPressed = true
-                    v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    action()
-                    ui.postDelayed(repeat, 400)
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.isPressed = false
-                    ui.removeCallbacks(repeat)
-                    if (e.actionMasked == MotionEvent.ACTION_UP) v.performClick()
-                }
+            menu.setGroupCheckable(0, true, true)
+            setOnMenuItemClickListener { item ->
+                store.output = if (item.itemId == 0) null else sinks[item.itemId - 1].name
+                updateVolume()
+                true
             }
-            true
-        }
-        // TalkBack and keyboards click instead of touching
-        button.setOnClickListener { if (!button.isPressed) action() }
+        }.show()
     }
 
     // ---- Phone volume keys drive the PC's volume ----
@@ -722,9 +719,6 @@ class RemoteFragment : BaseFragment<FragmentRemoteBinding>(), VolumeKeyListener,
     // ---- Helpers ----
 
     private fun color(attr: Int) = MaterialColors.getColor(themed, attr, Color.GRAY)
-
-    /** GSConnect and KDE Connect send 0–100 (or more, when boosting); anything else is scaled */
-    private fun percent(value: Int, max: Int): Int = if (max in 1..200) value else (value * 100f / max.coerceAtLeast(1)).roundToInt()
 
     private fun time(ms: Long): String {
         val s = ms / 1000

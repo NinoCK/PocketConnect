@@ -50,6 +50,11 @@ class RemoteApps(context: Context, private val deviceId: String) {
     val current: RemoteApp?
         get() = currentId?.let { id -> apps.firstOrNull { it.id == id } }
 
+    /** The sound output picked for the volume buttons, when the PC doesn't say which is the default */
+    var output: String?
+        get() = prefs.getString(KEY_OUTPUT + deviceId, null)
+        set(value) = prefs.edit { putString(KEY_OUTPUT + deviceId, value) }
+
     private fun load(): List<RemoteApp> {
         val stored = prefs.getString(KEY_APPS + deviceId, null) ?: return emptyList()
         return try {
@@ -71,6 +76,7 @@ class RemoteApps(context: Context, private val deviceId: String) {
     companion object {
         private const val KEY_APPS = "cerz_remote_apps_"
         private const val KEY_CURRENT = "cerz_remote_current_"
+        private const val KEY_OUTPUT = "cerz_remote_output_"
 
         private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
